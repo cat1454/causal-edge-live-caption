@@ -30,9 +30,11 @@ All **11 locked checkpoints (`530.90 MB` total)** + `SHA256SUMS.txt` are hosted 
 ```bash
 pip install -r requirements.txt
 python -m scripts.download_weights                 # download all 11 checkpoints (~531 MB) + verify SHA-256
-python -m scripts.download_weights --preset live   # download only Live Demo checkpoints (~191 MB)
+python -m scripts.download_weights --preset live   # download all Live Demo checkpoints (~313 MB)
 python -m scripts.download_weights --preset uca    # download only Official UCA checkpoint (~74 MB)
 ```
+
+> **Integrating into a Frontend / Backend?** See the complete REST + MJPEG + RTSP/Webcam integration guide (CORS enabled, JSON schemas, React & cURL snippets) in **[docs/API_INTEGRATION.md](docs/API_INTEGRATION.md)**.
 
 ### Individual Checkpoints & Direct Links
 

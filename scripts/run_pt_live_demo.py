@@ -23,6 +23,7 @@ import numpy as np
 import torch
 import uvicorn
 from fastapi import FastAPI, File, Query, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 
 from online_lvc_pt.c1_decoding import VocabConstraint, decode_beam, load_train_vocab
@@ -100,14 +101,20 @@ class LiveDemoEngine:
         print("[DEMO] Loading Direction A pipeline (D-FINE-M + CLIP-L/14 + R1/R2/R3/R4)...", flush=True)
         self.pipe = LivePerPersonPipeline(device=device)
 
-        # Load Stage 1 C1 scene captioner + E8 beam3+vocab+norepeat3
+        # Load Stage 1 C1 scene captioner + E8 beam3+vocab+norepeat3 (optional if omitted)
         c1_ckpt = ROOT / "output/pt_c1/main_s22/best.pt"
-        payload = torch.load(c1_ckpt, map_location="cpu", weights_only=False)
-        self.c1_model = C1Captioner(C1Config(**payload["config"])).to(device).eval()
-        self.c1_model.load_state_dict(payload["model"])
-        self.c1_bpe = PureBPETokenizer.load(c1_ckpt.parent / "pure_bpe_vocab.json")
-        vocab_pieces, _ = load_train_vocab(ROOT / "output/pt_e8/train_vocab.json")
-        self.c1_constraint = VocabConstraint(self.c1_bpe, vocab_pieces)
+        self.c1_model: C1Captioner | None = None
+        self.c1_bpe: PureBPETokenizer | None = None
+        self.c1_constraint: VocabConstraint | None = None
+        if c1_ckpt.is_file():
+            payload = torch.load(c1_ckpt, map_location="cpu", weights_only=False)
+            self.c1_model = C1Captioner(C1Config(**payload["config"])).to(device).eval()
+            self.c1_model.load_state_dict(payload["model"])
+            self.c1_bpe = PureBPETokenizer.load(c1_ckpt.parent / "pure_bpe_vocab.json")
+            vocab_pieces, _ = load_train_vocab(ROOT / "output/pt_e8/train_vocab.json")
+            self.c1_constraint = VocabConstraint(self.c1_bpe, vocab_pieces)
+        else:
+            print("[DEMO] Note: C1 scene checkpoint not found; running per-person C1-Person-GPT2 + R1/R2/R3/R4 only.", flush=True)
 
         # Load Stage 2 N4-v2 C1-Person-GPT2 (preferred: distilgpt2 + causal visual prefix, 0.14% grammar defects)
         # Fallback to N4-v1 scratch BPE C1-Person if GPT-2 checkpoint not present.
@@ -237,7 +244,7 @@ class LiveDemoEngine:
 
     @torch.no_grad()
     def _decode_c1_scene(self, full_cls_buf: list[np.ndarray], full_ts_buf: list[float], now_ts: float) -> tuple[str, float]:
-        if not full_cls_buf:
+        if not full_cls_buf or self.c1_model is None or self.c1_bpe is None:
             return "", 0.0
         _sync_cuda(self.device)
         t0 = time.perf_counter()
@@ -258,12 +265,12 @@ class LiveDemoEngine:
         _sync_cuda(self.device)
         return text, round((time.perf_counter() - t0) * 1000.0, 1)
 
-    def start_video(self, video_path: Path, action_thresh: float | None = None) -> None:
+    def start_video(self, video_source: Path | str | int, action_thresh: float | None = None) -> None:
         self.stop()
         if action_thresh is not None:
             self.action_thresh = float(action_thresh)
         self.stop_evt.clear()
-        self.worker = threading.Thread(target=self._run_loop, args=(video_path,), daemon=True)
+        self.worker = threading.Thread(target=self._run_loop, args=(video_source,), daemon=True)
         self.worker.start()
 
     def stop(self) -> None:
@@ -317,15 +324,26 @@ class LiveDemoEngine:
         ok, enc = cv2.imencode(".jpg", vis, [int(cv2.IMWRITE_JPEG_QUALITY), 82])
         return enc.tobytes() if ok else b""
 
-    def _run_loop(self, video_path: Path) -> None:
-        cap = cv2.VideoCapture(str(video_path))
+    def _run_loop(self, video_source: Path | str | int) -> None:
+        is_live_stream = isinstance(video_source, int) or (
+            isinstance(video_source, str) and video_source.lower().startswith(("rtsp://", "http://", "https://"))
+        )
+        src_open: int | str = video_source if isinstance(video_source, int) else str(video_source)
+        src_label = (
+            f"webcam:{video_source}"
+            if isinstance(video_source, int)
+            else (video_source.name if isinstance(video_source, Path) else str(video_source))
+        )
+        cap = cv2.VideoCapture(src_open)
         if not cap.isOpened():
             with self.lock:
                 self.state["running"] = False
-                self.state["scene_caption"] = f"Error opening {video_path}"
+                self.state["scene_caption"] = f"Error opening {src_label}"
             return
         src_fps = float(cap.get(cv2.CAP_PROP_FPS) or 15.0)
-        n_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+        if src_fps <= 1.0 or src_fps > 120.0:
+            src_fps = 15.0
+        n_frames = 0 if is_live_stream else int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
         dur = n_frames / src_fps if n_frames > 0 else 0.0
         det_fps = 4.0
         step = max(1, round(src_fps / det_fps))
@@ -346,7 +364,7 @@ class LiveDemoEngine:
 
         with self.lock:
             self.state.update({
-                "running": True, "video": video_path.name, "timestamp_sec": 0.0, "duration_sec": round(dur, 1),
+                "running": True, "video": src_label, "timestamp_sec": 0.0, "duration_sec": round(dur, 1),
                 "scene_caption": scene_cap, "scene_history": [], "people": [], "event_table": [],
             })
 
@@ -358,6 +376,11 @@ class LiveDemoEngine:
                 t_loop = time.perf_counter()
                 ok, bgr = cap.read()
                 if not ok or bgr is None:
+                    if is_live_stream:
+                        time.sleep(0.25)
+                        cap.release()
+                        cap = cv2.VideoCapture(src_open)
+                        continue
                     # Loop cleanly for continuous demo viewing
                     cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
                     frame_idx = 0
@@ -667,11 +690,37 @@ setInterval(pollState, 500);
 
 
 def create_app(engine: LiveDemoEngine) -> FastAPI:
-    app = FastAPI(title="Direction A Live Caption Demo")
+    app = FastAPI(title="Direction A Live Caption AI Service", version="2.0.0")
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
     @app.get("/", response_class=HTMLResponse)
     def index() -> str:
         return DEMO_HTML
+
+    @app.get("/api/health")
+    def health() -> dict[str, Any]:
+        with engine.lock:
+            running = bool(engine.state.get("running", False))
+            video = str(engine.state.get("video", ""))
+        c1p_mode = (
+            "c1_person_gpt2"
+            if engine.c1p_gpt2 is not None
+            else ("c1_person_scratch_bpe" if engine.c1p_model is not None else "none")
+        )
+        return {
+            "ok": True,
+            "device": engine.device,
+            "running": running,
+            "video": video,
+            "c1_person_mode": c1p_mode,
+            "c1_scene_loaded": engine.c1_model is not None,
+        }
 
     @app.get("/api/videos")
     def list_videos() -> list[dict[str, str]]:
@@ -684,9 +733,16 @@ def create_app(engine: LiveDemoEngine) -> FastAPI:
 
     @app.post("/api/start")
     def start(path: str = Query(...), tau: float = Query(0.46)) -> dict[str, Any]:
-        vp = Path(path)
+        raw = path.strip()
+        if raw.isdigit():
+            engine.start_video(int(raw), action_thresh=tau)
+            return {"ok": True, "video": f"webcam:{raw}"}
+        if raw.lower().startswith(("rtsp://", "http://", "https://")):
+            engine.start_video(raw, action_thresh=tau)
+            return {"ok": True, "video": raw}
+        vp = Path(raw)
         if not vp.is_file():
-            return {"ok": False, "error": f"File not found: {path}"}
+            return {"ok": False, "error": f"File not found: {raw}"}
         engine.start_video(vp, action_thresh=tau)
         return {"ok": True, "video": vp.name}
 

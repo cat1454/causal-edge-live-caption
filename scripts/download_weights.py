@@ -2,7 +2,7 @@
 
 Usage:
     python -m scripts.download_weights                 # download all 11 locked checkpoints (~531 MB)
-    python -m scripts.download_weights --preset live   # download only Live Demo weights (~181 MB)
+    python -m scripts.download_weights --preset live   # download all Live Demo checkpoints (~313 MB)
     python -m scripts.download_weights --preset uca    # download only Official UCA weights (~74 MB)
 """
 
@@ -35,7 +35,7 @@ WEIGHTS: list[dict[str, str | float]] = [
     },
     {
         "key": "c1_activitynet",
-        "preset": "bench",
+        "preset": "live",
         "drive_name": "c1_activitynet_main_s22_best.pt",
         "rel_path": "output/pt_c1/main_s22/best.pt",
         "mb": 122.39,
