@@ -1,0 +1,14 @@
+torch>=2.2.0
+torchvision>=0.17.0
+transformers>=4.46.0
+numpy>=1.26.0
+scipy>=1.12.0
+opencv-python>=4.9.0
+pillow>=10.2.0
+matplotlib>=3.8.0
+fastapi>=0.110.0
+uvicorn>=0.29.0
+pycocoevalcap>=1.2
+gdown>=5.2.0
+pytest>=8.0.0
+ruff>=0.6.0

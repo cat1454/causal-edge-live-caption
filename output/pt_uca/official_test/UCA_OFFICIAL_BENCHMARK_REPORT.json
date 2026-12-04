@@ -1,0 +1,177 @@
+{
+ "n_train_events": 5613,
+ "n_val_events": 1280,
+ "n_test_events": 1669,
+ "n_test_videos": 207,
+ "best_epoch": 2,
+ "max_causality_diff": 0.0,
+ "weight_delta": 75.48,
+ "elapsed_min": 33.49,
+ "published_refs_task1": {
+  "SwinBERT (VidSwin, CVPR'24)": {
+   "b1": 25.02,
+   "b2": 15.6,
+   "b3": 9.98,
+   "b4": 6.33,
+   "m": 11.15,
+   "r": 27.16,
+   "c": 25.29
+  }
+ },
+ "published_refs_task2": {
+  "PDVC (C3D, CVPR'24)": {
+   "b1": 8.09,
+   "b4": 0.56,
+   "m": 4.0,
+   "c": 8.86,
+   "soda_c": 1.21
+  },
+  "PDVC (I3D, CVPR'24)": {
+   "b1": 8.47,
+   "b4": 0.91,
+   "m": 4.45,
+   "c": 7.65,
+   "soda_c": 1.28
+  }
+ },
+ "task1_gt_proposals": {
+  "train_centroid": {
+   "b1": 23.91,
+   "b2": 12.1,
+   "b3": 5.91,
+   "b4": 3.0,
+   "meteor": 23.23,
+   "rouge_l": 22.6,
+   "cider": 10.95,
+   "grounding_gap_rl": 0.0,
+   "grounding_gap_ci95": [
+    0.0,
+    0.0
+   ],
+   "unique_ratio": 0.0006,
+   "grammar_defect_pct": 0.0
+  },
+  "visual_knn": {
+   "b1": 21.28,
+   "b2": 10.0,
+   "b3": 4.93,
+   "b4": 2.64,
+   "meteor": 16.97,
+   "rouge_l": 19.56,
+   "cider": 12.15,
+   "grounding_gap_rl": 2.74,
+   "grounding_gap_ci95": [
+    2.19,
+    3.34
+   ],
+   "unique_ratio": 0.3098,
+   "grammar_defect_pct": 8.21
+  },
+  "c1_uca_gpt2_causal": {
+   "b1": 27.84,
+   "b2": 16.16,
+   "b3": 9.27,
+   "b4": 5.23,
+   "meteor": 21.06,
+   "rouge_l": 26.2,
+   "cider": 22.91,
+   "grounding_gap_rl": 3.02,
+   "grounding_gap_ci95": [
+    2.46,
+    3.6
+   ],
+   "unique_ratio": 0.2367,
+   "grammar_defect_pct": 4.25
+  },
+  "c1_activitynet_zeroshot": {
+   "b1": 23.27,
+   "b2": 10.39,
+   "b3": 3.64,
+   "b4": 1.56,
+   "meteor": 14.91,
+   "rouge_l": 20.43,
+   "cider": 5.93,
+   "grounding_gap_rl": 1.62,
+   "grounding_gap_ci95": [
+    1.13,
+    2.06
+   ],
+   "unique_ratio": 0.8694,
+   "grammar_defect_pct": 3.77
+  }
+ },
+ "task2_causal_streaming_dvc": {
+  "n_test_videos": 207,
+  "val_chosen_cos_thresh": 0.9,
+  "avg_chapters_per_vid": 5.91,
+  "loc_f1": 23.09,
+  "b1": 6.94,
+  "b4": 1.33,
+  "meteor": 5.23,
+  "rouge_l": 6.91,
+  "cider": 5.9,
+  "soda_c": 6.38
+ },
+ "samples": [
+  {
+   "video": "Abuse037_x264",
+   "human_uca": "A white car with double flashes slowly appeared on the screen, crushing the black dog walking in the middle of the road.",
+   "c1_uca_gpt2": "A man wearing a white shirt walked to the door of the store",
+   "knn": "The man wearing a gray coat moved towards the direction of the hit vehicle, lifted his pants and touched his feet"
+  },
+  {
+   "video": "Abuse037_x264",
+   "human_uca": "The white car was driving in the middle of the road, and several dogs ran onto the road.",
+   "c1_uca_gpt2": "A white car passed by",
+   "knn": "The man wearing a gray coat moved towards the direction of the hit vehicle, lifted his pants and touched his feet"
+  },
+  {
+   "video": "Abuse037_x264",
+   "human_uca": "There was a black dog left on the road. It walked to the middle of the road next to the dog that had just been crushed.",
+   "c1_uca_gpt2": "A white car passed by",
+   "knn": "A man in a black coat is crossing the road"
+  },
+  {
+   "video": "Abuse037_x264",
+   "human_uca": "The black dog walked away and left the middle of the road",
+   "c1_uca_gpt2": "A white car passed by",
+   "knn": "A man in a black coat is crossing the road"
+  },
+  {
+   "video": "Abuse037_x264",
+   "human_uca": "The gray dog pulled out the tail of the dog that had just been run over by the car, then stayed for a few minutes and left.",
+   "c1_uca_gpt2": "A white car passed by",
+   "knn": "A man in a black coat is crossing the road"
+  },
+  {
+   "video": "Abuse038_x264",
+   "human_uca": "Several adults were talking on the side of the road. There were many vehicles on the road. Later, two puppies appeared on the road. A black car hit the two puppies.",
+   "c1_uca_gpt2": "A man in a white shirt walked to the door of the store.",
+   "knn": "A black car drove forward for a distance and then backed up."
+  },
+  {
+   "video": "Abuse038_x264",
+   "human_uca": "Two puppies rolled on the road, then one of the dogs left the road and the other stopped in the middle of the road",
+   "c1_uca_gpt2": "A man in a white shirt walked to the side of the road",
+   "knn": "The lights of vehicles parked on the roadside are flashing, there are some people walking on the road, and there are some vehicles driving at the intersection"
+  },
+  {
+   "video": "Abuse038_x264",
+   "human_uca": "The puppy in the middle of the road ran to the side of the road",
+   "c1_uca_gpt2": "A car drove past the road",
+   "knn": "A black car drove forward for a distance and then backed up."
+  },
+  {
+   "video": "Abuse038_x264",
+   "human_uca": "In the middle of the road on one side, a car with lights on stopped driving, and the lights shone on the puppy on the road in front.",
+   "c1_uca_gpt2": "A man in a white shirt walked to the side of the road",
+   "knn": "A black car drove forward for a distance and then backed up."
+  },
+  {
+   "video": "Abuse038_x264",
+   "human_uca": "The cars on the road continue to move forward slowly",
+   "c1_uca_gpt2": "A car drove away from the road",
+   "knn": "A black car drove forward for a distance and then backed up."
+  }
+ ]
+}

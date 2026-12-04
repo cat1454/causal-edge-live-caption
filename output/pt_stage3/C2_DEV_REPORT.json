@@ -1,0 +1,148 @@
+{
+ "n_train_rows": 10355,
+ "n_eval_rows": 500,
+ "vocab_size": 77,
+ "params_m": 0.929,
+ "weight_delta": 99.71,
+ "max_causality_diff": 0.0,
+ "train_elapsed_sec": 122.1,
+ "methods": {
+  "template_baseline": {
+   "rouge_l": 100.0,
+   "bleu4": 100.0,
+   "faithful_rate": 100.0,
+   "unsupported_details_total": 0,
+   "privacy_violations_total": 0,
+   "unclear_calibration_rate": 100.0,
+   "fallback_rate": 0.0,
+   "unique_patterns": 322,
+   "ms_per_caption": 0.91
+  },
+  "c2_neural_raw": {
+   "rouge_l": 100.0,
+   "bleu4": 100.0,
+   "faithful_rate": 100.0,
+   "unsupported_details_total": 0,
+   "privacy_violations_total": 0,
+   "unclear_calibration_rate": 100.0,
+   "fallback_rate": 0.0,
+   "unique_patterns": 346,
+   "ms_per_caption": 82.59
+  },
+  "c2_neural_verified": {
+   "rouge_l": 100.0,
+   "bleu4": 100.0,
+   "faithful_rate": 100.0,
+   "unsupported_details_total": 0,
+   "privacy_violations_total": 0,
+   "unclear_calibration_rate": 100.0,
+   "fallback_rate": 0.0,
+   "unique_patterns": 346,
+   "ms_per_caption": 85.44
+  }
+ },
+ "samples": [
+  {
+   "row": {
+    "track_id": 1,
+    "start_sec": 33.97,
+    "end_sec": 35.67,
+    "action": "person_enters_scene_through_structure",
+    "action_conf": 0.78,
+    "object_interaction": "facility_door",
+    "object_conf": 0.85,
+    "clothing": "brown_tan",
+    "carry_items": [],
+    "zone": "left_midground",
+    "n_ticks": 8
+   },
+   "template": "Person #1 in a brown top is entering through a doorway on the left.",
+   "c2_verified": "Person #1 in a brown top is entering through a doorway on the left."
+  },
+  {
+   "row": {
+    "track_id": 2,
+    "start_sec": 35.0,
+    "end_sec": 47.0,
+    "action": "unknown",
+    "action_conf": 0.32,
+    "object_interaction": "unknown",
+    "object_conf": 0.4,
+    "clothing": "light",
+    "carry_items": [],
+    "zone": "center_foreground",
+    "n_ticks": 8
+   },
+   "template": "Person #2 in a light top: activity unclear (in the foreground).",
+   "c2_verified": "Person #2 in a light top: activity unclear (in the foreground)."
+  },
+  {
+   "row": {
+    "track_id": 1,
+    "start_sec": 0.3,
+    "end_sec": 3.97,
+    "action": "person_enters_scene_through_structure",
+    "action_conf": 0.78,
+    "object_interaction": "facility_door",
+    "object_conf": 0.85,
+    "clothing": "unknown",
+    "carry_items": [],
+    "zone": "center_background",
+    "n_ticks": 8
+   },
+   "template": "Person #1 is entering through a doorway in the background.",
+   "c2_verified": "Person #1 appears to be entering through a doorway in the background."
+  },
+  {
+   "row": {
+    "track_id": 2,
+    "start_sec": 0.3,
+    "end_sec": 2.2,
+    "action": "unknown",
+    "action_conf": 0.32,
+    "object_interaction": "facility_door",
+    "object_conf": 0.85,
+    "clothing": "blue",
+    "carry_items": [],
+    "zone": "scene",
+    "n_ticks": 8
+   },
+   "template": "Person #2 in a blue top: activity unclear (at a doorway).",
+   "c2_verified": "Person #2 in a blue top: activity unclear (at a doorway)."
+  },
+  {
+   "row": {
+    "track_id": 3,
+    "start_sec": 7.77,
+    "end_sec": 10.2,
+    "action": "person_opens_facility_door",
+    "action_conf": 0.78,
+    "object_interaction": "facility_door",
+    "object_conf": 0.85,
+    "clothing": "light",
+    "carry_items": [],
+    "zone": "left_background",
+    "n_ticks": 8
+   },
+   "template": "Person #3 in a light top is opening a doorway in the back left.",
+   "c2_verified": "Briefly, Person #3 in a light top appears to be opening a doorway in the back left."
+  },
+  {
+   "row": {
+    "track_id": 4,
+    "start_sec": 7.77,
+    "end_sec": 13.97,
+    "action": "person_exits_scene_through_structure",
+    "action_conf": 0.78,
+    "object_interaction": "facility_door",
+    "object_conf": 0.85,
+    "clothing": "blue",
+    "carry_items": [],
+    "zone": "left_background",
+    "n_ticks": 8
+   },
+   "template": "Person #4 in a blue top is exiting through a doorway in the back left.",
+   "c2_verified": "In the back left, Person #4 in a blue top is exiting through a doorway."
+  }
+ ]
+}

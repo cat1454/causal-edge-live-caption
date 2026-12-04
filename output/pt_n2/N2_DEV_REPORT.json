@@ -1,0 +1,480 @@
+{
+ "n_train": 10355,
+ "n_val": 2896,
+ "train_cameras": [
+  "G299",
+  "G301",
+  "G328",
+  "G329",
+  "G330",
+  "G331",
+  "G336",
+  "G339",
+  "G419",
+  "G424",
+  "G436",
+  "G505",
+  "G506",
+  "G508"
+ ],
+ "val_cameras": [
+  "G300",
+  "G421",
+  "G509",
+  "G638",
+  "G639"
+ ],
+ "r2_classes": [
+  "none",
+  "vehicle",
+  "facility_door",
+  "handheld_object",
+  "phone",
+  "bicycle"
+ ],
+ "r2_methods": {
+  "majority_baseline": {
+   "top1_acc": 0.2065,
+   "top3_acc": 0.4579,
+   "macro_f1": 0.0571,
+   "view": "\u2014"
+  },
+  "spatial_geometry_rule": {
+   "top1_acc": 0.2876,
+   "top3_acc": 0.6892,
+   "macro_f1": 0.1612,
+   "view": "det"
+  },
+  "zeroshot_clip_object": {
+   "top1_acc": 0.2749,
+   "top3_acc": 0.895,
+   "macro_f1": 0.4451,
+   "ece_calibrated": 0.448,
+   "aurc": 0.7211,
+   "view": "det"
+  },
+  "probe_det_crop": {
+   "top1_acc": 0.4444,
+   "top3_acc": 0.8311,
+   "macro_f1": 0.5095,
+   "matched_only_top1_acc": 0.4675,
+   "weight_decay": 0.1,
+   "view": "det"
+  },
+  "r2_static_mlp_det": {
+   "top1_acc": 0.6965,
+   "top3_acc": 0.9738,
+   "macro_f1": 0.7126,
+   "matched_only_top1_acc": 0.6972,
+   "oof_top1_acc": 0.6067,
+   "temperature_oof": 1.4842,
+   "ece_raw": 0.0861,
+   "ece_calibrated": 0.0511,
+   "aurc": 0.1645,
+   "abstention_target_75": {
+    "threshold": 0.6,
+    "oof_coverage": 0.5212,
+    "oof_selective_acc": 0.7543,
+    "val_coverage": 0.5787,
+    "val_selective_acc": 0.8055
+   },
+   "params_m": 0.237,
+   "view": "det",
+   "mean_weight_delta": 7.13,
+   "max_causality_diff": 0.0,
+   "elapsed_sec": 33.9
+  },
+  "r2_app_temporal_det": {
+   "top1_acc": 0.6999,
+   "top3_acc": 0.9606,
+   "macro_f1": 0.7199,
+   "matched_only_top1_acc": 0.7042,
+   "oof_top1_acc": 0.6053,
+   "temperature_oof": 1.8566,
+   "ece_raw": 0.126,
+   "ece_calibrated": 0.0933,
+   "aurc": 0.1727,
+   "abstention_target_75": {
+    "threshold": 0.67,
+    "oof_coverage": 0.5,
+    "oof_selective_acc": 0.7516,
+    "val_coverage": 0.4378,
+    "val_selective_acc": 0.8509
+   },
+   "params_m": 1.284,
+   "view": "det",
+   "mean_weight_delta": 36.26,
+   "max_causality_diff": 0.0,
+   "elapsed_sec": 75.5
+  },
+  "r2_late_gated_det": {
+   "top1_acc": 0.7058,
+   "top3_acc": 0.9769,
+   "macro_f1": 0.7269,
+   "matched_only_top1_acc": 0.7213,
+   "oof_top1_acc": 0.603,
+   "temperature_oof": 1.7416,
+   "ece_raw": 0.0989,
+   "ece_calibrated": 0.087,
+   "aurc": 0.1506,
+   "abstention_target_75": {
+    "threshold": 0.65,
+    "oof_coverage": 0.5073,
+    "oof_selective_acc": 0.7512,
+    "val_coverage": 0.481,
+    "val_selective_acc": 0.8679
+   },
+   "params_m": 1.537,
+   "view": "det",
+   "mean_weight_delta": 48.28,
+   "max_causality_diff": 0.0,
+   "elapsed_sec": 160.8
+  },
+  "r2_late_gated_gt": {
+   "top1_acc": 0.7932,
+   "top3_acc": 0.9814,
+   "macro_f1": 0.8214,
+   "oof_top1_acc": 0.7056,
+   "temperature_oof": 1.5823,
+   "ece_raw": 0.0697,
+   "ece_calibrated": 0.0841,
+   "aurc": 0.074,
+   "abstention_target_75": {
+    "threshold": 0.51,
+    "oof_coverage": 0.8801,
+    "oof_selective_acc": 0.7516,
+    "val_coverage": 0.8522,
+    "val_selective_acc": 0.8493
+   },
+   "params_m": 1.537,
+   "view": "gt",
+   "mean_weight_delta": 59.12,
+   "max_causality_diff": 0.0,
+   "elapsed_sec": 164.9
+  }
+ },
+ "r2_comparisons": {
+  "r2_late_gated_det vs spatial_geometry_rule": {
+   "acc_diff": 0.4182,
+   "acc_ci95": [
+    0.3734,
+    0.464
+   ],
+   "macro_f1_diff": 0.5658,
+   "macro_f1_ci95": [
+    0.4838,
+    0.6026
+   ]
+  },
+  "r2_late_gated_det vs zeroshot_clip_object": {
+   "acc_diff": 0.4309,
+   "acc_ci95": [
+    0.3919,
+    0.4781
+   ],
+   "macro_f1_diff": 0.2818,
+   "macro_f1_ci95": [
+    0.2466,
+    0.3422
+   ]
+  },
+  "r2_late_gated_det vs probe_det_crop": {
+   "acc_diff": 0.2614,
+   "acc_ci95": [
+    0.2274,
+    0.2979
+   ],
+   "macro_f1_diff": 0.2174,
+   "macro_f1_ci95": [
+    0.1742,
+    0.2814
+   ]
+  },
+  "r2_late_gated_det vs r2_static_mlp_det": {
+   "acc_diff": 0.0093,
+   "acc_ci95": [
+    -0.0093,
+    0.0248
+   ],
+   "macro_f1_diff": 0.0143,
+   "macro_f1_ci95": [
+    -0.0069,
+    0.0431
+   ]
+  },
+  "r2_late_gated_det vs r2_app_temporal_det": {
+   "acc_diff": 0.0059,
+   "acc_ci95": [
+    -0.0079,
+    0.0184
+   ],
+   "macro_f1_diff": 0.007,
+   "macro_f1_ci95": [
+    -0.0107,
+    0.0307
+   ]
+  },
+  "r2_late_gated_gt vs r2_late_gated_det": {
+   "acc_diff": 0.0874,
+   "acc_ci95": [
+    0.0696,
+    0.1071
+   ],
+   "macro_f1_diff": 0.0944,
+   "macro_f1_ci95": [
+    0.0706,
+    0.1248
+   ]
+  }
+ },
+ "r3_attrs": [
+  "carrying_or_holding_object",
+  "holding_phone",
+  "interacting_with_vehicle",
+  "with_bicycle"
+ ],
+ "r3_methods": {
+  "zeroshot_clip_carry": {
+   "macro_ap": 0.395,
+   "macro_auroc": 0.6623,
+   "macro_f1": 0.4215,
+   "per_attr": {
+    "carrying_or_holding_object": {
+     "ap": 0.1627,
+     "auroc": 0.3549,
+     "f1": 0.3423,
+     "threshold_oof": 0.1,
+     "n_pos": 598
+    },
+    "holding_phone": {
+     "ap": 0.2286,
+     "auroc": 0.6938,
+     "f1": 0.2734,
+     "threshold_oof": 0.56,
+     "n_pos": 299
+    },
+    "interacting_with_vehicle": {
+     "ap": 0.1888,
+     "auroc": 0.6007,
+     "f1": 0.0704,
+     "threshold_oof": 0.58,
+     "n_pos": 106
+    },
+    "with_bicycle": {
+     "ap": 1.0,
+     "auroc": 1.0,
+     "f1": 1.0,
+     "threshold_oof": 0.82,
+     "n_pos": 4
+    }
+   },
+   "view": "det"
+  },
+  "probe_det_crop_carry": {
+   "macro_ap": 0.5394,
+   "macro_auroc": 0.8785,
+   "macro_f1": 0.5557,
+   "per_attr": {
+    "carrying_or_holding_object": {
+     "ap": 0.5725,
+     "auroc": 0.7886,
+     "f1": 0.5265,
+     "threshold_oof": 0.1,
+     "n_pos": 598
+    },
+    "holding_phone": {
+     "ap": 0.2872,
+     "auroc": 0.782,
+     "f1": 0.3528,
+     "threshold_oof": 0.84,
+     "n_pos": 299
+    },
+    "interacting_with_vehicle": {
+     "ap": 0.4104,
+     "auroc": 0.9437,
+     "f1": 0.4545,
+     "threshold_oof": 0.1,
+     "n_pos": 106
+    },
+    "with_bicycle": {
+     "ap": 0.8875,
+     "auroc": 0.9998,
+     "f1": 0.8889,
+     "threshold_oof": 0.28,
+     "n_pos": 4
+    }
+   },
+   "view": "det"
+  },
+  "r3_static_mlp_det": {
+   "macro_ap": 0.78,
+   "macro_auroc": 0.9492,
+   "macro_f1": 0.6998,
+   "per_attr": {
+    "carrying_or_holding_object": {
+     "ap": 0.694,
+     "auroc": 0.8895,
+     "f1": 0.6214,
+     "threshold_oof": 0.2,
+     "n_pos": 598
+    },
+    "holding_phone": {
+     "ap": 0.7035,
+     "auroc": 0.9249,
+     "f1": 0.6597,
+     "threshold_oof": 0.8,
+     "n_pos": 299
+    },
+    "interacting_with_vehicle": {
+     "ap": 0.7224,
+     "auroc": 0.9823,
+     "f1": 0.5183,
+     "threshold_oof": 0.5,
+     "n_pos": 106
+    },
+    "with_bicycle": {
+     "ap": 1.0,
+     "auroc": 1.0,
+     "f1": 1.0,
+     "threshold_oof": 0.9,
+     "n_pos": 4
+    }
+   },
+   "params_m": 0.237,
+   "view": "det",
+   "mean_weight_delta": 6.85,
+   "max_causality_diff": 0.0,
+   "elapsed_sec": 24.8
+  },
+  "r3_causal_temporal_det": {
+   "macro_ap": 0.7949,
+   "macro_auroc": 0.9521,
+   "macro_f1": 0.7135,
+   "per_attr": {
+    "carrying_or_holding_object": {
+     "ap": 0.7151,
+     "auroc": 0.8985,
+     "f1": 0.6389,
+     "threshold_oof": 0.16,
+     "n_pos": 598
+    },
+    "holding_phone": {
+     "ap": 0.7151,
+     "auroc": 0.9255,
+     "f1": 0.68,
+     "threshold_oof": 0.64,
+     "n_pos": 299
+    },
+    "interacting_with_vehicle": {
+     "ap": 0.7493,
+     "auroc": 0.9846,
+     "f1": 0.5351,
+     "threshold_oof": 0.4,
+     "n_pos": 106
+    },
+    "with_bicycle": {
+     "ap": 1.0,
+     "auroc": 1.0,
+     "f1": 1.0,
+     "threshold_oof": 0.72,
+     "n_pos": 4
+    }
+   },
+   "params_m": 1.284,
+   "view": "det",
+   "mean_weight_delta": 28.67,
+   "max_causality_diff": 0.0,
+   "elapsed_sec": 66.0
+  },
+  "r3_causal_temporal_gt": {
+   "macro_ap": 0.8464,
+   "macro_auroc": 0.9589,
+   "macro_f1": 0.771,
+   "per_attr": {
+    "carrying_or_holding_object": {
+     "ap": 0.7349,
+     "auroc": 0.9105,
+     "f1": 0.6591,
+     "threshold_oof": 0.1,
+     "n_pos": 598
+    },
+    "holding_phone": {
+     "ap": 0.722,
+     "auroc": 0.936,
+     "f1": 0.6726,
+     "threshold_oof": 0.78,
+     "n_pos": 299
+    },
+    "interacting_with_vehicle": {
+     "ap": 0.9287,
+     "auroc": 0.9891,
+     "f1": 0.8632,
+     "threshold_oof": 0.9,
+     "n_pos": 106
+    },
+    "with_bicycle": {
+     "ap": 1.0,
+     "auroc": 1.0,
+     "f1": 0.8889,
+     "threshold_oof": 0.46,
+     "n_pos": 4
+    }
+   },
+   "params_m": 1.284,
+   "view": "gt",
+   "mean_weight_delta": 35.07,
+   "max_causality_diff": 0.0,
+   "elapsed_sec": 67.4
+  }
+ },
+ "r3_comparisons": {
+  "r3_causal_temporal_det vs zeroshot_clip_carry": {
+   "macro_ap_diff": 0.3999,
+   "macro_ap_ci95": [
+    0.354,
+    0.517
+   ],
+   "macro_f1_diff": 0.292,
+   "macro_f1_ci95": [
+    0.2589,
+    0.3868
+   ]
+  },
+  "r3_causal_temporal_det vs probe_det_crop_carry": {
+   "macro_ap_diff": 0.2555,
+   "macro_ap_ci95": [
+    0.1848,
+    0.3637
+   ],
+   "macro_f1_diff": 0.1578,
+   "macro_f1_ci95": [
+    0.1052,
+    0.2564
+   ]
+  },
+  "r3_causal_temporal_det vs r3_static_mlp_det": {
+   "macro_ap_diff": 0.0149,
+   "macro_ap_ci95": [
+    -0.0034,
+    0.0301
+   ],
+   "macro_f1_diff": 0.0137,
+   "macro_f1_ci95": [
+    0.0033,
+    0.0256
+   ]
+  },
+  "r3_causal_temporal_gt vs r3_causal_temporal_det": {
+   "macro_ap_diff": 0.0515,
+   "macro_ap_ci95": [
+    0.0139,
+    0.11
+   ],
+   "macro_f1_diff": 0.0575,
+   "macro_f1_ci95": [
+    -0.0328,
+    0.1178
+   ]
+  }
+ }
+}

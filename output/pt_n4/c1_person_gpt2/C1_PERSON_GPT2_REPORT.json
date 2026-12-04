@@ -1,0 +1,354 @@
+{
+ "n_train": 1169,
+ "n_val_holdout": 242,
+ "seeds": [
+  20261202,
+  11,
+  22
+ ],
+ "lm_provenance": {
+  "name": "distilgpt2",
+  "source": "https://huggingface.co/distilbert/distilgpt2",
+  "revision": "2290a62682d06624634c1f46a6ad5be0f47f38aa",
+  "license": "Apache-2.0 (https://huggingface.co/distilbert/distilgpt2)",
+  "weights_sha256": "e1ff18884359fe8beb795a5f414feb85a6ce3d929ad019c0d958c039d2b94a1b",
+  "pretrain_data": "OpenWebText / WebText English text corpus (text-only LM, zero video/image pretraining)"
+ },
+ "trainable_params_m": 20.17,
+ "total_params_m": 87.91,
+ "mean_std_3seeds": {
+  "rouge_l": [
+   55.65,
+   0.44
+  ],
+  "bleu4": [
+   32.27,
+   0.37
+  ],
+  "grounding_gap_rouge_l": [
+   15.69,
+   0.21
+  ],
+  "grammar_defect_pct": [
+   0.14,
+   0.19
+  ]
+ },
+ "teacher_8b_grammar": {
+  "any_defect_rate_pct": 0.0,
+  "dangling_end_pct": 0.0,
+  "consec_repeat_pct": 0.0,
+  "bad_article_pct": 0.0,
+  "bad_punct_pct": 0.0
+ },
+ "best_seed": 11,
+ "per_seed": [
+  {
+   "seed": 20261202,
+   "best_epoch": 12,
+   "trainable_params_m": 20.17,
+   "total_params_m": 87.91,
+   "weight_delta": 112.24,
+   "max_causality_diff": 0.0,
+   "clarity_head_acc": 76.03,
+   "ms_per_person": 18.63,
+   "elapsed_sec": 116.9,
+   "metrics": {
+    "rouge_l": 55.34,
+    "bleu4": 31.74,
+    "shuffled_rouge_l": 39.61,
+    "grounding_gap_rouge_l": 15.72,
+    "grounding_gap_ci95": [
+     13.72,
+     18.09
+    ],
+    "grounding_gap_bleu4": 14.12,
+    "unique_ratio": 0.6529,
+    "privacy_violations": 0
+   },
+   "grammar": {
+    "any_defect_rate_pct": 0.0,
+    "dangling_end_pct": 0.0,
+    "consec_repeat_pct": 0.0,
+    "bad_article_pct": 0.0,
+    "bad_punct_pct": 0.0
+   },
+   "config": {
+    "clip_dim": 1024,
+    "traj_dim": 12,
+    "coco_dim": 15,
+    "d_vis": 384,
+    "n_heads": 6,
+    "enc_layers": 2,
+    "lm_dim": 768,
+    "dropout": 0.25,
+    "unfreeze_top_blocks": 2,
+    "max_new_tokens": 28
+   },
+   "lm_provenance": {
+    "name": "distilgpt2",
+    "source": "https://huggingface.co/distilbert/distilgpt2",
+    "revision": "2290a62682d06624634c1f46a6ad5be0f47f38aa",
+    "license": "Apache-2.0 (https://huggingface.co/distilbert/distilgpt2)",
+    "weights_sha256": "e1ff18884359fe8beb795a5f414feb85a6ce3d929ad019c0d958c039d2b94a1b",
+    "pretrain_data": "OpenWebText / WebText English text corpus (text-only LM, zero video/image pretraining)"
+   }
+  },
+  {
+   "seed": 11,
+   "best_epoch": 12,
+   "trainable_params_m": 20.17,
+   "total_params_m": 87.91,
+   "weight_delta": 113.43,
+   "max_causality_diff": 0.0,
+   "clarity_head_acc": 80.17,
+   "ms_per_person": 20.09,
+   "elapsed_sec": 117.9,
+   "metrics": {
+    "rouge_l": 56.27,
+    "bleu4": 32.49,
+    "shuffled_rouge_l": 40.33,
+    "grounding_gap_rouge_l": 15.94,
+    "grounding_gap_ci95": [
+     13.68,
+     18.38
+    ],
+    "grounding_gap_bleu4": 14.58,
+    "unique_ratio": 0.6364,
+    "privacy_violations": 0
+   },
+   "grammar": {
+    "any_defect_rate_pct": 0.0,
+    "dangling_end_pct": 0.0,
+    "consec_repeat_pct": 0.0,
+    "bad_article_pct": 0.0,
+    "bad_punct_pct": 0.0
+   },
+   "config": {
+    "clip_dim": 1024,
+    "traj_dim": 12,
+    "coco_dim": 15,
+    "d_vis": 384,
+    "n_heads": 6,
+    "enc_layers": 2,
+    "lm_dim": 768,
+    "dropout": 0.25,
+    "unfreeze_top_blocks": 2,
+    "max_new_tokens": 28
+   },
+   "lm_provenance": {
+    "name": "distilgpt2",
+    "source": "https://huggingface.co/distilbert/distilgpt2",
+    "revision": "2290a62682d06624634c1f46a6ad5be0f47f38aa",
+    "license": "Apache-2.0 (https://huggingface.co/distilbert/distilgpt2)",
+    "weights_sha256": "e1ff18884359fe8beb795a5f414feb85a6ce3d929ad019c0d958c039d2b94a1b",
+    "pretrain_data": "OpenWebText / WebText English text corpus (text-only LM, zero video/image pretraining)"
+   }
+  },
+  {
+   "seed": 22,
+   "best_epoch": 15,
+   "trainable_params_m": 20.17,
+   "total_params_m": 87.91,
+   "weight_delta": 113.31,
+   "max_causality_diff": 0.0,
+   "clarity_head_acc": 77.27,
+   "ms_per_person": 17.89,
+   "elapsed_sec": 117.2,
+   "metrics": {
+    "rouge_l": 55.33,
+    "bleu4": 32.57,
+    "shuffled_rouge_l": 39.91,
+    "grounding_gap_rouge_l": 15.42,
+    "grounding_gap_ci95": [
+     13.06,
+     17.83
+    ],
+    "grounding_gap_bleu4": 14.95,
+    "unique_ratio": 0.6281,
+    "privacy_violations": 0
+   },
+   "grammar": {
+    "any_defect_rate_pct": 0.41,
+    "dangling_end_pct": 0.0,
+    "consec_repeat_pct": 0.0,
+    "bad_article_pct": 0.41,
+    "bad_punct_pct": 0.0
+   },
+   "config": {
+    "clip_dim": 1024,
+    "traj_dim": 12,
+    "coco_dim": 15,
+    "d_vis": 384,
+    "n_heads": 6,
+    "enc_layers": 2,
+    "lm_dim": 768,
+    "dropout": 0.25,
+    "unfreeze_top_blocks": 2,
+    "max_new_tokens": 28
+   },
+   "lm_provenance": {
+    "name": "distilgpt2",
+    "source": "https://huggingface.co/distilbert/distilgpt2",
+    "revision": "2290a62682d06624634c1f46a6ad5be0f47f38aa",
+    "license": "Apache-2.0 (https://huggingface.co/distilbert/distilgpt2)",
+    "weights_sha256": "e1ff18884359fe8beb795a5f414feb85a6ce3d929ad019c0d958c039d2b94a1b",
+    "pretrain_data": "OpenWebText / WebText English text corpus (text-only LM, zero video/image pretraining)"
+   }
+  }
+ ],
+ "samples": [
+  {
+   "domain": "breakfast",
+   "video": "P05_tea.avi",
+   "coco": [
+    "bottle",
+    "cup",
+    "chair"
+   ],
+   "teacher_8b": "A person in dark shirt holds and manipulates a black kettle on a counter.",
+   "c1_person_gpt2": "A person in a black shirt pours liquid from a bottle into a cup.",
+   "c1_person_scratch_bpe": "a person in liquid shirt pours liquid into a cup."
+  },
+  {
+   "domain": "cafe_cctv",
+   "video": "cafe_camera_01.mp4",
+   "coco": [
+    "bottle",
+    "book",
+    "cup",
+    "chair",
+    "car",
+    "handbag"
+   ],
+   "teacher_8b": "A person in a dark shirt and pants holds a phone while standing.",
+   "c1_person_gpt2": "A person in a dark shirt holds a phone while standing at a counter.",
+   "c1_person_scratch_bpe": "a person in a blue shirt holds a phone while standing at a counter."
+  },
+  {
+   "domain": "cafe_pilot",
+   "video": "place_F.mp4",
+   "coco": [
+    "chair",
+    "bottle",
+    "handbag",
+    "book",
+    "cell_phone",
+    "cup"
+   ],
+   "teacher_8b": "A person in dark green shirt gestures while seated at table.",
+   "c1_person_gpt2": "A person in a blue shirt sits at a table holding a cup.",
+   "c1_person_scratch_bpe": "a person in a dark shirt sits at a table holding a phone."
+  },
+  {
+   "domain": "kitchen_cctv",
+   "video": "P30_112.mp4",
+   "coco": [
+    "chair"
+   ],
+   "teacher_8b": "A person holds oven mitt, bends to retrieve item from oven.",
+   "c1_person_gpt2": "A person holds a wooden spoon while standing near a sink.",
+   "c1_person_scratch_bpe": "a person holds a container under running water in a sink."
+  },
+  {
+   "domain": "meva_open",
+   "video": "ex006-close-vehicle-door.mp4",
+   "coco": [
+    "truck",
+    "umbrella",
+    "suitcase"
+   ],
+   "teacher_8b": "A person in dark clothing bends near a dumpster, holding a small object.",
+   "c1_person_gpt2": "A person in dark clothing stands near a truck, holding nothing visible.",
+   "c1_person_scratch_bpe": "a person in dark clothing stands near a car, holding a small."
+  },
+  {
+   "domain": "mpii_cook",
+   "video": "s21-d42-cam-002.avi",
+   "coco": [
+    "laptop"
+   ],
+   "teacher_8b": "A person bends over a counter, wearing dark clothes, handling a metallic pot.",
+   "c1_person_gpt2": "A person in dark clothing bends over, handling items near a sink.",
+   "c1_person_scratch_bpe": "a person bends dark clothing bends over a sink, wearing clothing."
+  },
+  {
+   "domain": "breakfast",
+   "video": "P05_tea.avi",
+   "coco": [
+    "bottle",
+    "chair",
+    "cup",
+    "book"
+   ],
+   "teacher_8b": "A person in a black shirt handles a black kettle on a counter.",
+   "c1_person_gpt2": "A person in a black shirt holds a cup while standing at a counter.",
+   "c1_person_scratch_bpe": "a person in black shirt holds a cup while standing at a counter."
+  },
+  {
+   "domain": "cafe_cctv",
+   "video": "cafe_camera_01.mp4",
+   "coco": [
+    "car",
+    "motorcycle",
+    "chair",
+    "backpack",
+    "cup",
+    "bicycle"
+   ],
+   "teacher_8b": "A person in dark clothing rides a scooter while holding handlebars.",
+   "c1_person_gpt2": "A person in dark clothing rides a motorcycle while riding a motorcycle.",
+   "c1_person_scratch_bpe": "a person in dark clothing stands at a motorcycle, holding a handlebars."
+  },
+  {
+   "domain": "cafe_pilot",
+   "video": "place_F.mp4",
+   "coco": [
+    "chair",
+    "book",
+    "bottle",
+    "cell_phone",
+    "handbag",
+    "cup"
+   ],
+   "teacher_8b": "A person in a light green shirt sits at a table, holding a phone.",
+   "c1_person_gpt2": "A person in a white shirt sits at a table with a pen.",
+   "c1_person_scratch_bpe": "a person in a a shirt sits at a table, holding a pen."
+  },
+  {
+   "domain": "kitchen_cctv",
+   "video": "P30_112.mp4",
+   "coco": [
+    "chair",
+    "cell_phone"
+   ],
+   "teacher_8b": "A person in black pants and white shoes holds a light blue cloth while standing.",
+   "c1_person_gpt2": "A person stands near a sink, hands near a bowl.",
+   "c1_person_scratch_bpe": "a person holds a container under stands near a sink."
+  },
+  {
+   "domain": "meva_open",
+   "video": "ex043-open-trunk.mp4",
+   "coco": [
+    "car",
+    "truck",
+    "backpack"
+   ],
+   "teacher_8b": "A person in a blue shirt and dark pants stands near an open car door.",
+   "c1_person_gpt2": "A person in dark clothing stands near a car holding a white object.",
+   "c1_person_scratch_bpe": "a person in dark clothing stands near a car holding a white bag."
+  },
+  {
+   "domain": "mpii_cook",
+   "video": "s21-d42-cam-002.avi",
+   "coco": [
+    "laptop",
+    "cup",
+    "suitcase"
+   ],
+   "teacher_8b": "A person in black attire handles a kettle on a stovetop.",
+   "c1_person_gpt2": "A person in dark clothing bends over a sink, holding a kettle.",
+   "c1_person_scratch_bpe": "a person holds dark clothing holds a pot while standing near a sink."
+  }
+ ]
+}

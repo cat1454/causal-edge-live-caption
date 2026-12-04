@@ -1,0 +1,86 @@
+{
+ "dataset": "UCA local cctv_sent_val (real human-written CCTV captions, ZERO UCA training)",
+ "n_clips": 96,
+ "c1_anet_zeroshot": {
+  "name": "c1_anet_zeroshot",
+  "b1": 20.35,
+  "b4": 0.66,
+  "meteor": 12.94,
+  "rouge_l": 17.74,
+  "cider": 9.16,
+  "grounding_gap_rl": 1.19,
+  "grounding_gap_ci95": [
+   -0.74,
+   3.03
+  ],
+  "unique_ratio": 1.0,
+  "grammar_defect_pct": 2.08
+ },
+ "c1_person_gpt2_zeroshot": {
+  "name": "c1_person_gpt2_zeroshot",
+  "b1": 8.25,
+  "b4": 0.25,
+  "meteor": 5.05,
+  "rouge_l": 8.99,
+  "cider": 4.59,
+  "grounding_gap_rl": 0.46,
+  "grounding_gap_ci95": [
+   -0.7,
+   1.57
+  ],
+  "unique_ratio": 0.8333,
+  "grammar_defect_pct": 0.0
+ },
+ "samples": [
+  {
+   "human_uca": "two men and two women came in from the door, and then said something to the woman in a gray skirt",
+   "c1_scene": "two women are in the middle of a girl in the kitchen talking.",
+   "c1_person_gpt2": "A person in dark jacket walks away holding a small object."
+  },
+  {
+   "human_uca": "the man in white pants moved the motorcycle hard and turned it around",
+   "c1_scene": "a person is seen in a shop and in a window while the camera pans in and in several locations.",
+   "c1_person_gpt2": "A person in dark clothing leans over a laptop, wearing dark jacket and light pants."
+  },
+  {
+   "human_uca": "a man comes down to fight with another man",
+   "c1_scene": "the people are seen walking down the street with a lot of people on the side.",
+   "c1_person_gpt2": "A person in dark clothing sits near a road, wearing dark clothing."
+  },
+  {
+   "human_uca": "the two robbed the man who was shot, then shot him several times before escaping",
+   "c1_scene": "the man is hitting the ball over the window of the window.",
+   "c1_person_gpt2": "A person in dark clothing walks along a path carrying a backpack."
+  },
+  {
+   "human_uca": "the man put the host on the swivel chair in front of the door, and then began to put away the wires and so on",
+   "c1_scene": "a person is seen sitting in a room talking to the camera.",
+   "c1_person_gpt2": "A person in dark clothing walks toward a car, holding nothing visible."
+  },
+  {
+   "human_uca": "three men were fighting together, a woman was standing next to them, and a woman was walking behind them",
+   "c1_scene": "people are sitting around the street watching.",
+   "c1_person_gpt2": "A person in dark clothing walks while carrying a backpack."
+  },
+  {
+   "human_uca": "an explosion occurred next to the road. leaves and many debris were blown into the air",
+   "c1_scene": "a car is seen in the middle of a car with a rope on a truck.",
+   "c1_person_gpt2": "A person in a black hoodie stands near a truck holding a white object."
+  },
+  {
+   "human_uca": "the white house in the middle of the picture exploded, and gray smoke filled the air",
+   "c1_scene": "a woman dressed in front of a crowd with a woman in a room talking to the camera.",
+   "c1_person_gpt2": "A person sits on a bench, wearing nothing but a backpack."
+  },
+  {
+   "human_uca": "the three people got up and ran to different places and squatted down",
+   "c1_scene": "a woman is seen talking to the camera and leads into clips of people performing various tricks on the ground.",
+   "c1_person_gpt2": "A person in dark clothing leans over a bicycle, wearing dark clothing."
+  },
+  {
+   "human_uca": "the man pushed the gangster out of the car",
+   "c1_scene": "a man is seen sitting at the side of the door while talking.",
+   "c1_person_gpt2": "A person in dark clothing bends over, interacting with items on the floor."
+  }
+ ]
+}

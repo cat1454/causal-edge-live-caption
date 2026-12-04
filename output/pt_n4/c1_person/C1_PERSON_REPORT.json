@@ -1,0 +1,220 @@
+{
+ "n_train": 1169,
+ "n_val_holdout": 242,
+ "best_epoch": 18,
+ "params_m": 5.91,
+ "weight_delta": 164.9,
+ "max_causality_diff": 0.0,
+ "clarity_head_acc": 76.45,
+ "train_elapsed_sec": 81.2,
+ "eval_disclosure": "Val holdout uses unseen videos + unseen final 25% cafe tails; references are Qwen3-VL-8B consensus-filtered silver captions pending manual review of SILVER_AUDIT_GALLERY.html.",
+ "methods": {
+  "train_centroid": {
+   "rouge_l": 44.62,
+   "bleu4": 18.44,
+   "shuffled_rouge_l": 44.62,
+   "grounding_gap_rouge_l": 0.0,
+   "grounding_gap_ci95": [
+    0.0,
+    0.0
+   ],
+   "grounding_gap_bleu4": 0.0,
+   "unique_ratio": 0.0041,
+   "privacy_violations": 0
+  },
+  "visual_knn": {
+   "rouge_l": 51.13,
+   "bleu4": 28.25,
+   "shuffled_rouge_l": 38.09,
+   "grounding_gap_rouge_l": 13.04,
+   "grounding_gap_ci95": [
+    10.84,
+    15.5
+   ],
+   "grounding_gap_bleu4": 11.4,
+   "unique_ratio": 0.4091,
+   "privacy_violations": 0
+  },
+  "c1_person_greedy": {
+   "rouge_l": 55.71,
+   "bleu4": 31.25,
+   "shuffled_rouge_l": 40.39,
+   "grounding_gap_rouge_l": 15.32,
+   "grounding_gap_ci95": [
+    13.22,
+    17.63
+   ],
+   "grounding_gap_bleu4": 13.89,
+   "unique_ratio": 0.843,
+   "privacy_violations": 0
+  },
+  "c1_person_e8_beam3": {
+   "rouge_l": 56.87,
+   "bleu4": 32.54,
+   "shuffled_rouge_l": 40.73,
+   "grounding_gap_rouge_l": 16.14,
+   "grounding_gap_ci95": [
+    13.93,
+    18.48
+   ],
+   "grounding_gap_bleu4": 14.83,
+   "unique_ratio": 0.8017,
+   "privacy_violations": 0,
+   "ms_per_person": 21.82
+  }
+ },
+ "samples": [
+  {
+   "domain": "breakfast",
+   "video": "P05_tea.avi",
+   "coco": [
+    "bottle",
+    "cup",
+    "chair"
+   ],
+   "teacher_8b": "A person in dark shirt holds and manipulates a black kettle on a counter.",
+   "c1_person_beam3": "a person in liquid shirt pours liquid into a cup.",
+   "knn": "A person in dark clothing pours from a bottle into a cup."
+  },
+  {
+   "domain": "cafe_cctv",
+   "video": "cafe_camera_01.mp4",
+   "coco": [
+    "bottle",
+    "book",
+    "cup",
+    "chair",
+    "car",
+    "handbag"
+   ],
+   "teacher_8b": "A person in a dark shirt and pants holds a phone while standing.",
+   "c1_person_beam3": "a person in a blue shirt holds a phone while standing at a counter.",
+   "knn": "A person in a blue shirt holds a phone while standing at a counter."
+  },
+  {
+   "domain": "cafe_pilot",
+   "video": "place_F.mp4",
+   "coco": [
+    "chair",
+    "bottle",
+    "handbag",
+    "book",
+    "cell_phone",
+    "cup"
+   ],
+   "teacher_8b": "A person in dark green shirt gestures while seated at table.",
+   "c1_person_beam3": "a person in a dark shirt sits at a table holding a phone.",
+   "knn": "A person in dark shirt walks while holding a phone."
+  },
+  {
+   "domain": "kitchen_cctv",
+   "video": "P30_112.mp4",
+   "coco": [
+    "chair"
+   ],
+   "teacher_8b": "A person holds oven mitt, bends to retrieve item from oven.",
+   "c1_person_beam3": "a person holds a container under running water in a sink.",
+   "knn": "A person pours sauce into a pot, stirs with wooden spoon, and gestures with hand."
+  },
+  {
+   "domain": "meva_open",
+   "video": "ex006-close-vehicle-door.mp4",
+   "coco": [
+    "truck",
+    "umbrella",
+    "suitcase"
+   ],
+   "teacher_8b": "A person in dark clothing bends near a dumpster, holding a small object.",
+   "c1_person_beam3": "a person in dark clothing stands near a car, holding a small.",
+   "knn": "A person in dark clothing stands still holding a dark object."
+  },
+  {
+   "domain": "mpii_cook",
+   "video": "s21-d42-cam-002.avi",
+   "coco": [
+    "laptop"
+   ],
+   "teacher_8b": "A person bends over a counter, wearing dark clothes, handling a metallic pot.",
+   "c1_person_beam3": "a person bends dark clothing bends over a sink, wearing clothing.",
+   "knn": "A person bends over, holding a pot while wearing dark clothing."
+  },
+  {
+   "domain": "breakfast",
+   "video": "P05_tea.avi",
+   "coco": [
+    "bottle",
+    "chair",
+    "cup",
+    "book"
+   ],
+   "teacher_8b": "A person in a black shirt handles a black kettle on a counter.",
+   "c1_person_beam3": "a person in black shirt holds a cup while standing at a counter.",
+   "knn": "A person in a black shirt holds a cup and moves it across a counter."
+  },
+  {
+   "domain": "cafe_cctv",
+   "video": "cafe_camera_01.mp4",
+   "coco": [
+    "car",
+    "motorcycle",
+    "chair",
+    "backpack",
+    "cup",
+    "bicycle"
+   ],
+   "teacher_8b": "A person in dark clothing rides a scooter while holding handlebars.",
+   "c1_person_beam3": "a person in dark clothing stands at a motorcycle, holding a handlebars.",
+   "knn": "A person in dark clothing rides a motorcycle covered with a blue tarp."
+  },
+  {
+   "domain": "cafe_pilot",
+   "video": "place_F.mp4",
+   "coco": [
+    "chair",
+    "book",
+    "bottle",
+    "cell_phone",
+    "handbag",
+    "cup"
+   ],
+   "teacher_8b": "A person in a light green shirt sits at a table, holding a phone.",
+   "c1_person_beam3": "a person in a a shirt sits at a table, holding a pen.",
+   "knn": "A person in a dark blue shirt sits at a table holding a cup."
+  },
+  {
+   "domain": "kitchen_cctv",
+   "video": "P30_112.mp4",
+   "coco": [
+    "chair",
+    "cell_phone"
+   ],
+   "teacher_8b": "A person in black pants and white shoes holds a light blue cloth while standing.",
+   "c1_person_beam3": "a person holds a container under stands near a sink.",
+   "knn": "A person pours sauce into a pot, stirs with wooden spoon, and gestures with hand."
+  },
+  {
+   "domain": "meva_open",
+   "video": "ex043-open-trunk.mp4",
+   "coco": [
+    "car",
+    "truck",
+    "backpack"
+   ],
+   "teacher_8b": "A person in a blue shirt and dark pants stands near an open car door.",
+   "c1_person_beam3": "a person in dark clothing stands near a car holding a white bag.",
+   "knn": "A person in a red jacket walks beside a white SUV holding a black handbag."
+  },
+  {
+   "domain": "mpii_cook",
+   "video": "s21-d42-cam-002.avi",
+   "coco": [
+    "laptop",
+    "cup",
+    "suitcase"
+   ],
+   "teacher_8b": "A person in black attire handles a kettle on a stovetop.",
+   "c1_person_beam3": "a person holds dark clothing holds a pot while standing near a sink.",
+   "knn": "A person bends over, holding a pot while wearing dark clothing."
+  }
+ ]
+}

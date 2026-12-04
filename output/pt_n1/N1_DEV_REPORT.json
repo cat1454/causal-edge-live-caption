@@ -1,0 +1,710 @@
+{
+ "n_train": 10355,
+ "n_val": 2896,
+ "train_cameras": [
+  "G299",
+  "G301",
+  "G328",
+  "G329",
+  "G330",
+  "G331",
+  "G336",
+  "G339",
+  "G419",
+  "G424",
+  "G436",
+  "G505",
+  "G506",
+  "G508"
+ ],
+ "val_cameras": [
+  "G300",
+  "G421",
+  "G509",
+  "G638",
+  "G639"
+ ],
+ "variants": {
+  "r1_traj_only_det": {
+   "top1_acc": 0.2911,
+   "top3_acc": 0.5376,
+   "macro_f1": 0.1398,
+   "matched_only_top1_acc": 0.2958,
+   "params_m": 1.713,
+   "view": "det",
+   "class_weight_power": 0.0,
+   "grl_weight": 0.0,
+   "mean_weight_delta": 57.68,
+   "max_causality_diff": 0.0,
+   "elapsed_sec": 120.2,
+   "folds": [
+    {
+     "fold": 0,
+     "best_epoch": 9,
+     "internal_cv_score": 0.1521,
+     "weight_delta": 50.0508,
+     "causality_diff": 0.0
+    },
+    {
+     "fold": 1,
+     "best_epoch": 19,
+     "internal_cv_score": 0.1913,
+     "weight_delta": 61.7336,
+     "causality_diff": 0.0
+    },
+    {
+     "fold": 2,
+     "best_epoch": 9,
+     "internal_cv_score": 0.1392,
+     "weight_delta": 56.6062,
+     "causality_diff": 0.0
+    },
+    {
+     "fold": 3,
+     "best_epoch": 13,
+     "internal_cv_score": 0.1655,
+     "weight_delta": 62.3339,
+     "causality_diff": 0.0
+    }
+   ],
+   "reversed_pairs": {
+    "n_events": 1954,
+    "overall_acc": 0.2712,
+    "reversed_err_rate": 0.0706,
+    "pairs": {
+     "person_sits_down <-> person_stands_up": {
+      "n": 191,
+      "acc": 0.6806,
+      "reversed_err_rate": 0.0105
+     },
+     "person_enters_scene_through_structure <-> person_exits_scene_through_structure": {
+      "n": 969,
+      "acc": 0.2869,
+      "reversed_err_rate": 0.0495
+     },
+     "person_enters_vehicle <-> person_exits_vehicle": {
+      "n": 38,
+      "acc": 0.0263,
+      "reversed_err_rate": 0.0
+     },
+     "person_opens_vehicle_door <-> person_closes_vehicle_door": {
+      "n": 67,
+      "acc": 0.0,
+      "reversed_err_rate": 0.0
+     },
+     "person_opens_facility_door <-> person_closes_facility_door": {
+      "n": 298,
+      "acc": 0.0,
+      "reversed_err_rate": 0.0
+     },
+     "person_picks_up_object <-> person_puts_down_object": {
+      "n": 391,
+      "acc": 0.3095,
+      "reversed_err_rate": 0.2251
+     }
+    }
+   }
+  },
+  "r1_app_static_det": {
+   "top1_acc": 0.4157,
+   "top3_acc": 0.7272,
+   "macro_f1": 0.3276,
+   "matched_only_top1_acc": 0.4504,
+   "params_m": 0.402,
+   "view": "det",
+   "class_weight_power": 0.0,
+   "grl_weight": 0.0,
+   "mean_weight_delta": 14.88,
+   "max_causality_diff": 0.0,
+   "elapsed_sec": 42.1,
+   "folds": [
+    {
+     "fold": 0,
+     "best_epoch": 3,
+     "internal_cv_score": 0.245,
+     "weight_delta": 9.085,
+     "causality_diff": 0.0
+    },
+    {
+     "fold": 1,
+     "best_epoch": 12,
+     "internal_cv_score": 0.2953,
+     "weight_delta": 16.7531,
+     "causality_diff": 0.0
+    },
+    {
+     "fold": 2,
+     "best_epoch": 10,
+     "internal_cv_score": 0.2601,
+     "weight_delta": 16.5844,
+     "causality_diff": 0.0
+    },
+    {
+     "fold": 3,
+     "best_epoch": 10,
+     "internal_cv_score": 0.3536,
+     "weight_delta": 17.1083,
+     "causality_diff": 0.0
+    }
+   ],
+   "reversed_pairs": {
+    "n_events": 1954,
+    "overall_acc": 0.3101,
+    "reversed_err_rate": 0.1571,
+    "pairs": {
+     "person_sits_down <-> person_stands_up": {
+      "n": 191,
+      "acc": 0.2827,
+      "reversed_err_rate": 0.2042
+     },
+     "person_enters_scene_through_structure <-> person_exits_scene_through_structure": {
+      "n": 969,
+      "acc": 0.4283,
+      "reversed_err_rate": 0.1971
+     },
+     "person_enters_vehicle <-> person_exits_vehicle": {
+      "n": 38,
+      "acc": 0.1053,
+      "reversed_err_rate": 0.0
+     },
+     "person_opens_vehicle_door <-> person_closes_vehicle_door": {
+      "n": 67,
+      "acc": 0.2985,
+      "reversed_err_rate": 0.1194
+     },
+     "person_opens_facility_door <-> person_closes_facility_door": {
+      "n": 298,
+      "acc": 0.151,
+      "reversed_err_rate": 0.0101
+     },
+     "person_picks_up_object <-> person_puts_down_object": {
+      "n": 391,
+      "acc": 0.1739,
+      "reversed_err_rate": 0.1688
+     }
+    }
+   }
+  },
+  "r1_app_temporal_det": {
+   "top1_acc": 0.472,
+   "top3_acc": 0.7721,
+   "macro_f1": 0.3454,
+   "matched_only_top1_acc": 0.5037,
+   "params_m": 2.207,
+   "view": "det",
+   "class_weight_power": 0.0,
+   "grl_weight": 0.0,
+   "mean_weight_delta": 62.18,
+   "max_causality_diff": 0.0,
+   "elapsed_sec": 108.5,
+   "folds": [
+    {
+     "fold": 0,
+     "best_epoch": 7,
+     "internal_cv_score": 0.2708,
+     "weight_delta": 51.1767,
+     "causality_diff": 0.0
+    },
+    {
+     "fold": 1,
+     "best_epoch": 11,
+     "internal_cv_score": 0.3195,
+     "weight_delta": 63.7818,
+     "causality_diff": 0.0
+    },
+    {
+     "fold": 2,
+     "best_epoch": 18,
+     "internal_cv_score": 0.2763,
+     "weight_delta": 69.3623,
+     "causality_diff": 0.0
+    },
+    {
+     "fold": 3,
+     "best_epoch": 9,
+     "internal_cv_score": 0.3826,
+     "weight_delta": 64.398,
+     "causality_diff": 0.0
+    }
+   ],
+   "reversed_pairs": {
+    "n_events": 1954,
+    "overall_acc": 0.3746,
+    "reversed_err_rate": 0.0737,
+    "pairs": {
+     "person_sits_down <-> person_stands_up": {
+      "n": 191,
+      "acc": 0.3717,
+      "reversed_err_rate": 0.0209
+     },
+     "person_enters_scene_through_structure <-> person_exits_scene_through_structure": {
+      "n": 969,
+      "acc": 0.5542,
+      "reversed_err_rate": 0.1042
+     },
+     "person_enters_vehicle <-> person_exits_vehicle": {
+      "n": 38,
+      "acc": 0.1316,
+      "reversed_err_rate": 0.0
+     },
+     "person_opens_vehicle_door <-> person_closes_vehicle_door": {
+      "n": 67,
+      "acc": 0.2985,
+      "reversed_err_rate": 0.0896
+     },
+     "person_opens_facility_door <-> person_closes_facility_door": {
+      "n": 298,
+      "acc": 0.1409,
+      "reversed_err_rate": 0.0101
+     },
+     "person_picks_up_object <-> person_puts_down_object": {
+      "n": 391,
+      "acc": 0.1458,
+      "reversed_err_rate": 0.0767
+     }
+    }
+   }
+  },
+  "r1_fusion_det": {
+   "top1_acc": 0.4572,
+   "top3_acc": 0.7465,
+   "macro_f1": 0.3474,
+   "matched_only_top1_acc": 0.4854,
+   "params_m": 2.308,
+   "view": "det",
+   "class_weight_power": 0.0,
+   "grl_weight": 0.0,
+   "mean_weight_delta": 76.96,
+   "max_causality_diff": 0.0,
+   "elapsed_sec": 125.6,
+   "folds": [
+    {
+     "fold": 0,
+     "best_epoch": 12,
+     "internal_cv_score": 0.2595,
+     "weight_delta": 69.1324,
+     "causality_diff": 0.0
+    },
+    {
+     "fold": 1,
+     "best_epoch": 16,
+     "internal_cv_score": 0.3369,
+     "weight_delta": 77.4917,
+     "causality_diff": 0.0
+    },
+    {
+     "fold": 2,
+     "best_epoch": 16,
+     "internal_cv_score": 0.2981,
+     "weight_delta": 81.8934,
+     "causality_diff": 0.0
+    },
+    {
+     "fold": 3,
+     "best_epoch": 11,
+     "internal_cv_score": 0.3893,
+     "weight_delta": 79.3282,
+     "causality_diff": 0.0
+    }
+   ],
+   "reversed_pairs": {
+    "n_events": 1954,
+    "overall_acc": 0.3582,
+    "reversed_err_rate": 0.0783,
+    "pairs": {
+     "person_sits_down <-> person_stands_up": {
+      "n": 191,
+      "acc": 0.4398,
+      "reversed_err_rate": 0.0209
+     },
+     "person_enters_scene_through_structure <-> person_exits_scene_through_structure": {
+      "n": 969,
+      "acc": 0.4933,
+      "reversed_err_rate": 0.1094
+     },
+     "person_enters_vehicle <-> person_exits_vehicle": {
+      "n": 38,
+      "acc": 0.1579,
+      "reversed_err_rate": 0.0
+     },
+     "person_opens_vehicle_door <-> person_closes_vehicle_door": {
+      "n": 67,
+      "acc": 0.2836,
+      "reversed_err_rate": 0.1045
+     },
+     "person_opens_facility_door <-> person_closes_facility_door": {
+      "n": 298,
+      "acc": 0.1611,
+      "reversed_err_rate": 0.0067
+     },
+     "person_picks_up_object <-> person_puts_down_object": {
+      "n": 391,
+      "acc": 0.1662,
+      "reversed_err_rate": 0.087
+     }
+    }
+   }
+  },
+  "r1_fusion_det_cb": {
+   "top1_acc": 0.442,
+   "top3_acc": 0.7338,
+   "macro_f1": 0.3347,
+   "matched_only_top1_acc": 0.4788,
+   "params_m": 2.308,
+   "view": "det",
+   "class_weight_power": 0.35,
+   "grl_weight": 0.0,
+   "mean_weight_delta": 68.42,
+   "max_causality_diff": 0.0,
+   "elapsed_sec": 131.3,
+   "folds": [
+    {
+     "fold": 0,
+     "best_epoch": 8,
+     "internal_cv_score": 0.2555,
+     "weight_delta": 63.0714,
+     "causality_diff": 0.0
+    },
+    {
+     "fold": 1,
+     "best_epoch": 9,
+     "internal_cv_score": 0.3364,
+     "weight_delta": 70.5849,
+     "causality_diff": 0.0
+    },
+    {
+     "fold": 2,
+     "best_epoch": 5,
+     "internal_cv_score": 0.2886,
+     "weight_delta": 60.3249,
+     "causality_diff": 0.0
+    },
+    {
+     "fold": 3,
+     "best_epoch": 11,
+     "internal_cv_score": 0.3984,
+     "weight_delta": 79.6866,
+     "causality_diff": 0.0
+    }
+   ],
+   "reversed_pairs": {
+    "n_events": 1954,
+    "overall_acc": 0.3332,
+    "reversed_err_rate": 0.0803,
+    "pairs": {
+     "person_sits_down <-> person_stands_up": {
+      "n": 191,
+      "acc": 0.4764,
+      "reversed_err_rate": 0.0471
+     },
+     "person_enters_scene_through_structure <-> person_exits_scene_through_structure": {
+      "n": 969,
+      "acc": 0.4479,
+      "reversed_err_rate": 0.1156
+     },
+     "person_enters_vehicle <-> person_exits_vehicle": {
+      "n": 38,
+      "acc": 0.1579,
+      "reversed_err_rate": 0.0263
+     },
+     "person_opens_vehicle_door <-> person_closes_vehicle_door": {
+      "n": 67,
+      "acc": 0.2388,
+      "reversed_err_rate": 0.1045
+     },
+     "person_opens_facility_door <-> person_closes_facility_door": {
+      "n": 298,
+      "acc": 0.1644,
+      "reversed_err_rate": 0.0101
+     },
+     "person_picks_up_object <-> person_puts_down_object": {
+      "n": 391,
+      "acc": 0.1407,
+      "reversed_err_rate": 0.0639
+     }
+    }
+   }
+  },
+  "r1_fusion_det_grl": {
+   "top1_acc": 0.4461,
+   "top3_acc": 0.7403,
+   "macro_f1": 0.3429,
+   "matched_only_top1_acc": 0.4812,
+   "params_m": 2.311,
+   "view": "det",
+   "class_weight_power": 0.0,
+   "grl_weight": 0.4,
+   "mean_weight_delta": 80.58,
+   "max_causality_diff": 0.0,
+   "elapsed_sec": 132.4,
+   "folds": [
+    {
+     "fold": 0,
+     "best_epoch": 8,
+     "internal_cv_score": 0.2591,
+     "weight_delta": 66.92,
+     "causality_diff": 0.0
+    },
+    {
+     "fold": 1,
+     "best_epoch": 16,
+     "internal_cv_score": 0.3381,
+     "weight_delta": 82.8927,
+     "causality_diff": 0.0
+    },
+    {
+     "fold": 2,
+     "best_epoch": 16,
+     "internal_cv_score": 0.2935,
+     "weight_delta": 87.6672,
+     "causality_diff": 0.0
+    },
+    {
+     "fold": 3,
+     "best_epoch": 11,
+     "internal_cv_score": 0.3858,
+     "weight_delta": 84.822,
+     "causality_diff": 0.0
+    }
+   ],
+   "reversed_pairs": {
+    "n_events": 1954,
+    "overall_acc": 0.3449,
+    "reversed_err_rate": 0.0896,
+    "pairs": {
+     "person_sits_down <-> person_stands_up": {
+      "n": 191,
+      "acc": 0.4398,
+      "reversed_err_rate": 0.0262
+     },
+     "person_enters_scene_through_structure <-> person_exits_scene_through_structure": {
+      "n": 969,
+      "acc": 0.4572,
+      "reversed_err_rate": 0.1218
+     },
+     "person_enters_vehicle <-> person_exits_vehicle": {
+      "n": 38,
+      "acc": 0.1316,
+      "reversed_err_rate": 0.0263
+     },
+     "person_opens_vehicle_door <-> person_closes_vehicle_door": {
+      "n": 67,
+      "acc": 0.2985,
+      "reversed_err_rate": 0.1194
+     },
+     "person_opens_facility_door <-> person_closes_facility_door": {
+      "n": 298,
+      "acc": 0.1711,
+      "reversed_err_rate": 0.0101
+     },
+     "person_picks_up_object <-> person_puts_down_object": {
+      "n": 391,
+      "acc": 0.1816,
+      "reversed_err_rate": 0.1023
+     }
+    }
+   }
+  },
+  "r1_fusion_gt": {
+   "top1_acc": 0.5856,
+   "top3_acc": 0.8564,
+   "macro_f1": 0.4951,
+   "params_m": 2.308,
+   "view": "gt",
+   "class_weight_power": 0.0,
+   "grl_weight": 0.0,
+   "mean_weight_delta": 84.41,
+   "max_causality_diff": 0.0,
+   "elapsed_sec": 127.9,
+   "folds": [
+    {
+     "fold": 0,
+     "best_epoch": 12,
+     "internal_cv_score": 0.4148,
+     "weight_delta": 76.3264,
+     "causality_diff": 0.0
+    },
+    {
+     "fold": 1,
+     "best_epoch": 20,
+     "internal_cv_score": 0.5622,
+     "weight_delta": 86.5684,
+     "causality_diff": 0.0
+    },
+    {
+     "fold": 2,
+     "best_epoch": 16,
+     "internal_cv_score": 0.5608,
+     "weight_delta": 88.9561,
+     "causality_diff": 0.0
+    },
+    {
+     "fold": 3,
+     "best_epoch": 10,
+     "internal_cv_score": 0.5463,
+     "weight_delta": 85.8012,
+     "causality_diff": 0.0
+    }
+   ],
+   "reversed_pairs": {
+    "n_events": 1954,
+    "overall_acc": 0.5026,
+    "reversed_err_rate": 0.0757,
+    "pairs": {
+     "person_sits_down <-> person_stands_up": {
+      "n": 191,
+      "acc": 0.644,
+      "reversed_err_rate": 0.0
+     },
+     "person_enters_scene_through_structure <-> person_exits_scene_through_structure": {
+      "n": 969,
+      "acc": 0.5965,
+      "reversed_err_rate": 0.0733
+     },
+     "person_enters_vehicle <-> person_exits_vehicle": {
+      "n": 38,
+      "acc": 0.6053,
+      "reversed_err_rate": 0.0
+     },
+     "person_opens_vehicle_door <-> person_closes_vehicle_door": {
+      "n": 67,
+      "acc": 0.597,
+      "reversed_err_rate": 0.1343
+     },
+     "person_opens_facility_door <-> person_closes_facility_door": {
+      "n": 298,
+      "acc": 0.4463,
+      "reversed_err_rate": 0.0034
+     },
+     "person_picks_up_object <-> person_puts_down_object": {
+      "n": 391,
+      "acc": 0.2174,
+      "reversed_err_rate": 0.1714
+     }
+    }
+   }
+  }
+ },
+ "comparisons": {
+  "r1_app_temporal_det vs r1_app_static_det": {
+   "acc_diff": 0.0563,
+   "acc_ci95": [
+    0.0372,
+    0.0779
+   ],
+   "macro_f1_diff": 0.0178,
+   "macro_f1_ci95": [
+    0.0031,
+    0.0375
+   ]
+  },
+  "r1_fusion_det vs r1_app_static_det": {
+   "acc_diff": 0.0414,
+   "acc_ci95": [
+    0.025,
+    0.0587
+   ],
+   "macro_f1_diff": 0.0197,
+   "macro_f1_ci95": [
+    0.0009,
+    0.0418
+   ]
+  },
+  "r1_fusion_det vs r1_app_temporal_det": {
+   "acc_diff": -0.0148,
+   "acc_ci95": [
+    -0.0338,
+    0.0008
+   ],
+   "macro_f1_diff": 0.0019,
+   "macro_f1_ci95": [
+    -0.014,
+    0.0168
+   ]
+  },
+  "r1_fusion_det vs r1_traj_only_det": {
+   "acc_diff": 0.1661,
+   "acc_ci95": [
+    0.1362,
+    0.195
+   ],
+   "macro_f1_diff": 0.2075,
+   "macro_f1_ci95": [
+    0.1682,
+    0.2373
+   ]
+  },
+  "r1_fusion_det_cb vs r1_fusion_det": {
+   "acc_diff": -0.0152,
+   "acc_ci95": [
+    -0.0272,
+    -0.0038
+   ],
+   "macro_f1_diff": -0.0126,
+   "macro_f1_ci95": [
+    -0.0288,
+    0.0
+   ]
+  },
+  "r1_fusion_det_grl vs r1_fusion_det": {
+   "acc_diff": -0.011,
+   "acc_ci95": [
+    -0.0224,
+    -0.0004
+   ],
+   "macro_f1_diff": -0.0045,
+   "macro_f1_ci95": [
+    -0.0192,
+    0.0089
+   ]
+  },
+  "r1_fusion_gt vs r1_fusion_det": {
+   "acc_diff": 0.1285,
+   "acc_ci95": [
+    0.106,
+    0.1541
+   ],
+   "macro_f1_diff": 0.1477,
+   "macro_f1_ci95": [
+    0.1235,
+    0.1865
+   ]
+  }
+ },
+ "n0_reference": {
+  "majority_baseline": {
+   "top1_acc": 0.1488,
+   "top3_acc": 0.1816,
+   "macro_f1": 0.0123,
+   "note": "person_talks_to_person"
+  },
+  "zeroshot_det_crop": {
+   "top1_acc": 0.1989,
+   "top3_acc": 0.4489,
+   "macro_f1": 0.1726,
+   "note": "frozen CLIP-L/14 text prompt"
+  },
+  "probe_full_frame": {
+   "top1_acc": 0.0632,
+   "top3_acc": 0.1999,
+   "macro_f1": 0.0333,
+   "weight_decay": 0.0003,
+   "weight_delta": 61.3423
+  },
+  "probe_det_crop": {
+   "top1_acc": 0.2852,
+   "top3_acc": 0.5694,
+   "macro_f1": 0.2494,
+   "matched_only_top1_acc": 0.3074,
+   "weight_decay": 0.01,
+   "weight_delta": 139.0897
+  },
+  "probe_gt_crop": {
+   "top1_acc": 0.3498,
+   "top3_acc": 0.6578,
+   "macro_f1": 0.2753,
+   "weight_decay": 0.1,
+   "weight_delta": 105.8678
+  }
+ }
+}

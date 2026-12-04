@@ -1,0 +1,36 @@
+# Python / bytecode
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Model weights & large caches (hosted on Google Drive — see README.md)
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.onnx
+*.npz
+*.npy
+*.zip
+*.tar.gz
+*.mp4
+*.avi
+*.mkv
+
+# Local data & secrets
+data/
+tmp/
+.env
+*.pem
+*kaggle*.json
+credentials.json
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

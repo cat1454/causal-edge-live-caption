@@ -1,0 +1,183 @@
+{
+ "evaluator": "pycocoevalcap + Stanford PTBTokenizer + Java meteor-1.5.jar (-l en -norm -a paraphrase-en.gz)",
+ "java_version": "java version \"24.0.1\" 2025-04-15",
+ "checkpoint": "output\\pt_uca\\official_test\\c1_uca_gpt2_best.pt",
+ "n_test_videos": 207,
+ "n_test_events": 1669,
+ "max_causality_diff": 0.0,
+ "elapsed_min": 15.46,
+ "published_refs_task1": {
+  "SwinBERT (VidSwin, CVPR'24)": {
+   "b1": 25.02,
+   "b2": 15.6,
+   "b3": 9.98,
+   "b4": 6.33,
+   "m": 11.15,
+   "r": 27.16,
+   "c": 25.29
+  }
+ },
+ "published_refs_task2": {
+  "PDVC (C3D, CVPR'24)": {
+   "b1": 8.09,
+   "b4": 0.56,
+   "m": 4.0,
+   "c": 8.86,
+   "soda_c": 1.21
+  },
+  "PDVC (I3D, CVPR'24)": {
+   "b1": 8.47,
+   "b4": 0.91,
+   "m": 4.45,
+   "c": 7.65,
+   "soda_c": 1.28
+  }
+ },
+ "task1_official_java": {
+  "train_centroid": {
+   "b1": 15.37,
+   "b2": 7.5,
+   "b3": 3.07,
+   "b4": 1.32,
+   "meteor": 10.47,
+   "rouge_l": 18.27,
+   "cider": 0.97,
+   "gap_meteor_java": 0.0,
+   "gap_meteor_java_ci95": [
+    -0.31,
+    0.31
+   ],
+   "gap_rouge_l": 0.0,
+   "gap_rouge_l_ci95": [
+    0.0,
+    0.0
+   ],
+   "unique_ratio": 0.0006,
+   "grammar_defect_pct": 0.0
+  },
+  "c1_activitynet_zeroshot": {
+   "b1": 23.34,
+   "b2": 10.44,
+   "b3": 3.68,
+   "b4": 1.57,
+   "meteor": 7.98,
+   "rouge_l": 20.41,
+   "cider": 5.35,
+   "gap_meteor_java": 0.91,
+   "gap_meteor_java_ci95": [
+    0.62,
+    1.16
+   ],
+   "gap_rouge_l": 1.58,
+   "gap_rouge_l_ci95": [
+    1.08,
+    2.03
+   ],
+   "unique_ratio": 0.87,
+   "grammar_defect_pct": 3.77
+  },
+  "c1_uca_gpt2_causal": {
+   "b1": 27.9,
+   "b2": 16.21,
+   "b3": 9.31,
+   "b4": 5.25,
+   "meteor": 10.54,
+   "rouge_l": 25.97,
+   "cider": 21.57,
+   "gap_meteor_java": 1.9,
+   "gap_meteor_java_ci95": [
+    1.53,
+    2.28
+   ],
+   "gap_rouge_l": 3.03,
+   "gap_rouge_l_ci95": [
+    2.47,
+    3.59
+   ],
+   "unique_ratio": 0.2343,
+   "grammar_defect_pct": 4.31
+  }
+ },
+ "task1_legacy_python": {
+  "train_centroid": {
+   "b1": 15.42,
+   "b4": 1.32,
+   "meteor_legacy": 22.39,
+   "rouge_l": 16.88,
+   "cider": 1.29
+  },
+  "c1_activitynet_zeroshot": {
+   "b1": 23.25,
+   "b4": 1.57,
+   "meteor_legacy": 14.9,
+   "rouge_l": 20.4,
+   "cider": 5.95
+  },
+  "c1_uca_gpt2_causal": {
+   "b1": 27.83,
+   "b4": 5.23,
+   "meteor_legacy": 21.04,
+   "rouge_l": 26.2,
+   "cider": 22.91
+  }
+ },
+ "task2_official_java": {
+  "n_test_videos": 207,
+  "val_chosen_cos_thresh": 0.9,
+  "avg_chapters_per_vid": 5.91,
+  "loc_f1": 23.07,
+  "b1": 6.98,
+  "b4": 1.35,
+  "meteor_java": 2.72,
+  "rouge_l": 6.8,
+  "cider": 5.55,
+  "soda_c_fujita_java": 7.4,
+  "soda_c_iou_weighted_java": 3.44,
+  "per_tiou": {
+   "0.3": {
+    "precision": 61.93,
+    "recall": 45.42,
+    "f1": 52.4,
+    "n_matched": 758,
+    "b1_scaled": 16.08,
+    "b4_scaled": 3.07,
+    "meteor_java_scaled": 6.21,
+    "rouge_l_scaled": 15.61,
+    "cider_scaled": 12.26
+   },
+   "0.5": {
+    "precision": 33.5,
+    "recall": 24.57,
+    "f1": 28.34,
+    "n_matched": 410,
+    "b1_scaled": 8.41,
+    "b4_scaled": 1.62,
+    "meteor_java_scaled": 3.28,
+    "rouge_l_scaled": 8.17,
+    "cider_scaled": 6.75
+   },
+   "0.7": {
+    "precision": 11.6,
+    "recall": 8.51,
+    "f1": 9.82,
+    "n_matched": 142,
+    "b1_scaled": 2.9,
+    "b4_scaled": 0.6,
+    "meteor_java_scaled": 1.16,
+    "rouge_l_scaled": 2.92,
+    "cider_scaled": 2.73
+   },
+   "0.9": {
+    "precision": 2.04,
+    "recall": 1.5,
+    "f1": 1.73,
+    "n_matched": 25,
+    "b1_scaled": 0.55,
+    "b4_scaled": 0.1,
+    "meteor_java_scaled": 0.21,
+    "rouge_l_scaled": 0.5,
+    "cider_scaled": 0.46
+   }
+  }
+ }
+}

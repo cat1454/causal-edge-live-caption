@@ -1,0 +1,223 @@
+{
+ "n_train_timelines": 999,
+ "n_train_ticks": 72413,
+ "n_val_timelines": 310,
+ "n_val_ticks": 19979,
+ "train_cameras": [
+  "G299",
+  "G301",
+  "G328",
+  "G329",
+  "G330",
+  "G331",
+  "G336",
+  "G339",
+  "G419",
+  "G424",
+  "G436",
+  "G505",
+  "G506",
+  "G508"
+ ],
+ "val_cameras": [
+  "G300",
+  "G421",
+  "G509",
+  "G638",
+  "G639"
+ ],
+ "dur_ticks_mean": 6.97,
+ "dur_ticks_std": 3.24,
+ "boundary_thresh_oof": 0.675,
+ "unknown_thresh_oof": 0.59,
+ "r4_params_m": 0.451,
+ "r4_mean_weight_delta": 36.34,
+ "r4_max_causality_diff": 0.0,
+ "elapsed_sec": 427.0,
+ "methods": {
+  "raw_r1_argmax": {
+   "boundary_tol1": {
+    "precision": 0.4194,
+    "recall": 0.7817,
+    "f1": 0.546
+   },
+   "boundary_tol2": {
+    "precision": 0.4412,
+    "recall": 0.8223,
+    "f1": 0.5743
+   },
+   "step_top1_acc": 0.4577,
+   "step_macro_f1": 0.3061,
+   "intra_event_flicker": 0.1692,
+   "seg_count_ratio": 1.77,
+   "n_true_boundaries": 2561,
+   "n_pred_boundaries": 4773
+  },
+  "causal_median_w3": {
+   "boundary_tol1": {
+    "precision": 0.5261,
+    "recall": 0.6919,
+    "f1": 0.5977
+   },
+   "boundary_tol2": {
+    "precision": 0.5626,
+    "recall": 0.7399,
+    "f1": 0.6392
+   },
+   "step_top1_acc": 0.4297,
+   "step_macro_f1": 0.2801,
+   "intra_event_flicker": 0.1794,
+   "seg_count_ratio": 1.281,
+   "n_true_boundaries": 2561,
+   "n_pred_boundaries": 3368
+  },
+  "causal_median_w5": {
+   "boundary_tol1": {
+    "precision": 0.1994,
+    "recall": 0.223,
+    "f1": 0.2105
+   },
+   "boundary_tol2": {
+    "precision": 0.5838,
+    "recall": 0.6529,
+    "f1": 0.6164
+   },
+   "step_top1_acc": 0.4097,
+   "step_macro_f1": 0.2583,
+   "intra_event_flicker": 0.1574,
+   "seg_count_ratio": 1.106,
+   "n_true_boundaries": 2561,
+   "n_pred_boundaries": 2864
+  },
+  "causal_ema_hysteresis": {
+   "boundary_tol1": {
+    "precision": 0.3995,
+    "recall": 0.2757,
+    "f1": 0.3262
+   },
+   "boundary_tol2": {
+    "precision": 0.6644,
+    "recall": 0.4584,
+    "f1": 0.5425
+   },
+   "step_top1_acc": 0.4208,
+   "step_macro_f1": 0.2548,
+   "intra_event_flicker": 0.0948,
+   "seg_count_ratio": 0.723,
+   "n_true_boundaries": 2561,
+   "n_pred_boundaries": 1767
+  },
+  "r4_causal_no_pool": {
+   "boundary_tol1": {
+    "precision": 0.9788,
+    "recall": 0.8637,
+    "f1": 0.9177
+   },
+   "boundary_tol2": {
+    "precision": 0.985,
+    "recall": 0.8692,
+    "f1": 0.9235
+   },
+   "step_top1_acc": 0.4891,
+   "step_macro_f1": 0.339,
+   "intra_event_flicker": 0.1573,
+   "seg_count_ratio": 0.895,
+   "n_true_boundaries": 2561,
+   "n_pred_boundaries": 2260
+  },
+  "r4_causal_trained": {
+   "boundary_tol1": {
+    "precision": 0.9788,
+    "recall": 0.8637,
+    "f1": 0.9177
+   },
+   "boundary_tol2": {
+    "precision": 0.985,
+    "recall": 0.8692,
+    "f1": 0.9235
+   },
+   "step_top1_acc": 0.4608,
+   "step_macro_f1": 0.3164,
+   "intra_event_flicker": 0.0754,
+   "seg_count_ratio": 0.895,
+   "n_true_boundaries": 2561,
+   "n_pred_boundaries": 2260,
+   "unknown_abstention": {
+    "threshold": 0.59,
+    "coverage": 0.2781,
+    "unknown_rate": 0.7219,
+    "selective_step_acc": 0.7832
+   }
+  }
+ },
+ "comparisons": {
+  "r4_causal_trained vs raw_r1_argmax": {
+   "boundary_f1_tol1_diff": 0.3717,
+   "boundary_f1_tol1_ci95": [
+    0.3579,
+    0.3852
+   ],
+   "step_acc_diff": 0.0031,
+   "step_acc_ci95": [
+    -0.009,
+    0.0171
+   ],
+   "flicker_diff": -0.0938,
+   "flicker_ci95": [
+    -0.1019,
+    -0.0851
+   ]
+  },
+  "r4_causal_trained vs causal_median_w3": {
+   "boundary_f1_tol1_diff": 0.32,
+   "boundary_f1_tol1_ci95": [
+    0.3055,
+    0.3367
+   ],
+   "step_acc_diff": 0.0311,
+   "step_acc_ci95": [
+    0.0202,
+    0.044
+   ],
+   "flicker_diff": -0.104,
+   "flicker_ci95": [
+    -0.1126,
+    -0.0942
+   ]
+  },
+  "r4_causal_trained vs causal_median_w5": {
+   "boundary_f1_tol1_diff": 0.7072,
+   "boundary_f1_tol1_ci95": [
+    0.6881,
+    0.7264
+   ],
+   "step_acc_diff": 0.0511,
+   "step_acc_ci95": [
+    0.0388,
+    0.0635
+   ],
+   "flicker_diff": -0.082,
+   "flicker_ci95": [
+    -0.0913,
+    -0.0719
+   ]
+  },
+  "r4_causal_trained vs causal_ema_hysteresis": {
+   "boundary_f1_tol1_diff": 0.5915,
+   "boundary_f1_tol1_ci95": [
+    0.5713,
+    0.616
+   ],
+   "step_acc_diff": 0.04,
+   "step_acc_ci95": [
+    0.0261,
+    0.0541
+   ],
+   "flicker_diff": -0.0194,
+   "flicker_ci95": [
+    -0.028,
+    -0.0099
+   ]
+  }
+ }
+}

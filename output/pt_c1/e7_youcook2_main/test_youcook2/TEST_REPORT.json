@@ -1,0 +1,267 @@
+{
+ "benchmark": "youcook2",
+ "ckpt": "output\\pt_c1\\e7_youcook2_main\\best.pt",
+ "ckpt_epoch": 4,
+ "dev_row": {
+  "epoch": 4,
+  "step": 1284,
+  "train_ce": 3.0931,
+  "train_margin": 0.0053,
+  "train_nll_gap": 2.787,
+  "dev_nll_gap": 1.4216,
+  "ls_bleu1": 2.76,
+  "ls_meteor": 1.39,
+  "ls_rougel": 3.1,
+  "gap_meteor": 0.84,
+  "gap_rougel": 1.32,
+  "uniq_ratio": 0.6247,
+  "epoch_min": 1.9,
+  "eligible": true,
+  "is_best": true
+ },
+ "window_sec": 32.0,
+ "kinetics_overlap_note": "No Kinetics overlap list exists for YouCook2; reporting 'all' subset only.",
+ "coverage": {
+  "test_videos": 406,
+  "with_features": 391,
+  "prepare": {
+   "train": {
+    "annotated": 1187,
+    "with_video": 1019,
+    "used": 1019,
+    "share_used": 0.8584667228306655
+   },
+   "dev": {
+    "annotated": 146,
+    "with_video": 127,
+    "used": 127,
+    "share_used": 0.8698630136986302
+   },
+   "test": {
+    "annotated": 457,
+    "with_video": 406,
+    "used": 406,
+    "share_used": 0.888402625820569
+   },
+   "segments": {
+    "videos": 1790,
+    "total_segments": 13829,
+    "kept_segments": 13829,
+    "dropped_segments": 0,
+    "empty_videos": 0
+   }
+  }
+ },
+ "n_videos": 391,
+ "LS": {
+  "LS": {
+   "Bleu_4": 2.65,
+   "METEOR": 1.36,
+   "ROUGE_L": 2.95
+  },
+  "hLS": {
+   "Bleu_4": 12.85,
+   "METEOR": 6.27,
+   "ROUGE_L": 14.65
+  },
+  "wLS": {
+   "Bleu_4": 1.13,
+   "METEOR": 0.58,
+   "ROUGE_L": 1.26
+  },
+  "whLS": {
+   "Bleu_4": 2.16,
+   "METEOR": 1.06,
+   "ROUGE_L": 2.46
+  },
+  "fp_rate_pct": 44.86
+ },
+ "LS_shuffled": {
+  "Bleu_4": 1.34,
+  "METEOR": 0.49,
+  "ROUGE_L": 1.55
+ },
+ "subsets": {
+  "all": {
+   "n": 391,
+   "gap_LS": {
+    "Bleu_4": {
+     "own": 2.65,
+     "shuffled": 1.34,
+     "gap": 1.31,
+     "ci95": [
+      1.08,
+      1.54
+     ],
+     "video_specific_pct": 49.4
+    },
+    "METEOR": {
+     "own": 1.36,
+     "shuffled": 0.49,
+     "gap": 0.86,
+     "ci95": [
+      0.72,
+      1.02
+     ],
+     "video_specific_pct": 63.6
+    },
+    "ROUGE_L": {
+     "own": 2.95,
+     "shuffled": 1.55,
+     "gap": 1.4,
+     "ci95": [
+      1.17,
+      1.65
+     ],
+     "video_specific_pct": 47.6
+    }
+   }
+  }
+ },
+ "uniq_ratio": 0.5612,
+ "baselines": {
+  "centroid": {
+   "sentence": "add the chicken to the pan and mix",
+   "train_sentences": 7912,
+   "train_mean_unigram_f1": 0.286157,
+   "n_videos": 391,
+   "LS": {
+    "LS": {
+     "Bleu_4": 2.03,
+     "METEOR": 0.8,
+     "ROUGE_L": 2.12
+    },
+    "hLS": {
+     "Bleu_4": 11.52,
+     "METEOR": 4.4,
+     "ROUGE_L": 12.19
+    },
+    "wLS": {
+     "Bleu_4": 0.89,
+     "METEOR": 0.36,
+     "ROUGE_L": 0.93
+    },
+    "whLS": {
+     "Bleu_4": 1.92,
+     "METEOR": 0.73,
+     "ROUGE_L": 2.02
+    },
+    "fp_rate_pct": 44.86
+   },
+   "LS_shuffled": {
+    "Bleu_4": 2.03,
+    "METEOR": 0.8,
+    "ROUGE_L": 2.12
+   },
+   "subsets": {
+    "all": {
+     "n": 391,
+     "gap_LS": {
+      "Bleu_4": {
+       "own": 2.03,
+       "shuffled": 2.03,
+       "gap": 0.0,
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "video_specific_pct": 0.0
+      },
+      "METEOR": {
+       "own": 0.8,
+       "shuffled": 0.8,
+       "gap": 0.0,
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "video_specific_pct": 0.0
+      },
+      "ROUGE_L": {
+       "own": 2.12,
+       "shuffled": 2.12,
+       "gap": 0.0,
+       "ci95": [
+        0.0,
+        0.0
+       ],
+       "video_specific_pct": 0.0
+      }
+     }
+    }
+   },
+   "uniq_ratio": 0.0
+  },
+  "knn": {
+   "window_sec": 32.0,
+   "train_index_size": 41110,
+   "n_videos": 391,
+   "LS": {
+    "LS": {
+     "Bleu_4": 1.67,
+     "METEOR": 0.8,
+     "ROUGE_L": 1.81
+    },
+    "hLS": {
+     "Bleu_4": 8.51,
+     "METEOR": 3.97,
+     "ROUGE_L": 9.4
+    },
+    "wLS": {
+     "Bleu_4": 0.75,
+     "METEOR": 0.36,
+     "ROUGE_L": 0.8
+    },
+    "whLS": {
+     "Bleu_4": 1.46,
+     "METEOR": 0.68,
+     "ROUGE_L": 1.6
+    },
+    "fp_rate_pct": 44.86
+   },
+   "LS_shuffled": {
+    "Bleu_4": 1.2,
+    "METEOR": 0.48,
+    "ROUGE_L": 1.38
+   },
+   "subsets": {
+    "all": {
+     "n": 391,
+     "gap_LS": {
+      "Bleu_4": {
+       "own": 1.67,
+       "shuffled": 1.2,
+       "gap": 0.47,
+       "ci95": [
+        0.31,
+        0.64
+       ],
+       "video_specific_pct": 28.2
+      },
+      "METEOR": {
+       "own": 0.8,
+       "shuffled": 0.48,
+       "gap": 0.32,
+       "ci95": [
+        0.24,
+        0.42
+       ],
+       "video_specific_pct": 40.3
+      },
+      "ROUGE_L": {
+       "own": 1.81,
+       "shuffled": 1.38,
+       "gap": 0.43,
+       "ci95": [
+        0.29,
+        0.57
+       ],
+       "video_specific_pct": 23.6
+      }
+     }
+    }
+   },
+   "uniq_ratio": 0.0907
+  }
+ }
+}

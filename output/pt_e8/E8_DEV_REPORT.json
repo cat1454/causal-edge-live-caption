@@ -1,0 +1,328 @@
+{
+ "ckpt": "output\\pt_c1\\main_s22\\best.pt",
+ "ckpt_epoch": 3,
+ "window_sec": 32.0,
+ "n_dev_videos": 500,
+ "train_vocab": {
+  "path": "output\\pt_e8\\train_vocab.json",
+  "size": 10497,
+  "sha256": "1aba226d5583f63eb9299a7d2fc82678c9c87ff5cd12e7218db7f7b31f81bdcb"
+ },
+ "decision_rule": "Accept a variant if dev LS-METEOR >= greedy LS-METEOR, dev gap METEOR >= greedy gap METEOR - 0.2, and invented-word rate < greedy invented-word rate. Among accepted variants choose the highest LS-METEOR (ties broken by lower ms/emission); if none is accepted, keep greedy.",
+ "sanity_check": {
+  "ok": true,
+  "expected": {
+   "ls_meteor": 11.58,
+   "gap_meteor": 5.4
+  },
+  "observed": {
+   "ls_meteor": 11.58,
+   "gap_meteor": 5.4
+  },
+  "diff": {
+   "ls_meteor": 0.0,
+   "gap_meteor": 0.0
+  },
+  "tolerance": 0.05
+ },
+ "variants": {
+  "greedy": {
+   "LS": {
+    "Bleu_4": 22.12,
+    "METEOR": 11.58,
+    "ROUGE_L": 24.09
+   },
+   "LS_shuffled": {
+    "Bleu_4": 14.39,
+    "METEOR": 6.18,
+    "ROUGE_L": 16.39
+   },
+   "paired_gap": {
+    "Bleu_4": {
+     "own": 22.12,
+     "shuffled": 14.39,
+     "gap": 7.73,
+     "ci95": [
+      6.82,
+      8.68
+     ],
+     "video_specific_pct": 35.0
+    },
+    "METEOR": {
+     "own": 11.58,
+     "shuffled": 6.18,
+     "gap": 5.4,
+     "ci95": [
+      4.85,
+      5.97
+     ],
+     "video_specific_pct": 46.6
+    },
+    "ROUGE_L": {
+     "own": 24.09,
+     "shuffled": 16.39,
+     "gap": 7.7,
+     "ci95": [
+      6.83,
+      8.58
+     ],
+     "video_specific_pct": 32.0
+    }
+   },
+   "ls_bleu1": 22.12,
+   "ls_meteor": 11.58,
+   "ls_rougel": 24.09,
+   "gap_bleu1": 7.73,
+   "gap_meteor": 5.4,
+   "gap_rougel": 7.7,
+   "uniq_ratio": 0.6861,
+   "invented_word_rate": 0.1073,
+   "repeated_trigram_rate": 0.1043,
+   "flicker": 0.7199,
+   "constraint_fallbacks": 0,
+   "ms_per_emission": 3.258,
+   "elapsed_sec": 47.78,
+   "n_emissions": 14663
+  },
+  "greedy+vocab": {
+   "LS": {
+    "Bleu_4": 22.12,
+    "METEOR": 11.58,
+    "ROUGE_L": 24.1
+   },
+   "LS_shuffled": {
+    "Bleu_4": 14.4,
+    "METEOR": 6.19,
+    "ROUGE_L": 16.39
+   },
+   "paired_gap": {
+    "Bleu_4": {
+     "own": 22.12,
+     "shuffled": 14.4,
+     "gap": 7.71,
+     "ci95": [
+      6.8,
+      8.66
+     ],
+     "video_specific_pct": 34.9
+    },
+    "METEOR": {
+     "own": 11.58,
+     "shuffled": 6.19,
+     "gap": 5.39,
+     "ci95": [
+      4.85,
+      5.96
+     ],
+     "video_specific_pct": 46.5
+    },
+    "ROUGE_L": {
+     "own": 24.1,
+     "shuffled": 16.39,
+     "gap": 7.71,
+     "ci95": [
+      6.85,
+      8.59
+     ],
+     "video_specific_pct": 32.0
+    }
+   },
+   "ls_bleu1": 22.12,
+   "ls_meteor": 11.58,
+   "ls_rougel": 24.1,
+   "gap_bleu1": 7.71,
+   "gap_meteor": 5.39,
+   "gap_rougel": 7.71,
+   "uniq_ratio": 0.6833,
+   "invented_word_rate": 0.0,
+   "repeated_trigram_rate": 0.106,
+   "flicker": 0.7176,
+   "constraint_fallbacks": 0,
+   "ms_per_emission": 3.926,
+   "elapsed_sec": 57.57,
+   "n_emissions": 14663
+  },
+  "greedy+norepeat3": {
+   "LS": {
+    "Bleu_4": 22.21,
+    "METEOR": 11.63,
+    "ROUGE_L": 24.15
+   },
+   "LS_shuffled": {
+    "Bleu_4": 14.41,
+    "METEOR": 6.19,
+    "ROUGE_L": 16.39
+   },
+   "paired_gap": {
+    "Bleu_4": {
+     "own": 22.21,
+     "shuffled": 14.41,
+     "gap": 7.79,
+     "ci95": [
+      6.86,
+      8.73
+     ],
+     "video_specific_pct": 35.1
+    },
+    "METEOR": {
+     "own": 11.63,
+     "shuffled": 6.19,
+     "gap": 5.44,
+     "ci95": [
+      4.9,
+      6.02
+     ],
+     "video_specific_pct": 46.8
+    },
+    "ROUGE_L": {
+     "own": 24.15,
+     "shuffled": 16.39,
+     "gap": 7.77,
+     "ci95": [
+      6.9,
+      8.64
+     ],
+     "video_specific_pct": 32.2
+    }
+   },
+   "ls_bleu1": 22.21,
+   "ls_meteor": 11.63,
+   "ls_rougel": 24.15,
+   "gap_bleu1": 7.79,
+   "gap_meteor": 5.44,
+   "gap_rougel": 7.77,
+   "uniq_ratio": 0.6877,
+   "invented_word_rate": 0.1112,
+   "repeated_trigram_rate": 0.0007,
+   "flicker": 0.7215,
+   "constraint_fallbacks": 0,
+   "ms_per_emission": 3.761,
+   "elapsed_sec": 55.14,
+   "n_emissions": 14663
+  },
+  "greedy+vocab+norepeat3": {
+   "LS": {
+    "Bleu_4": 22.21,
+    "METEOR": 11.64,
+    "ROUGE_L": 24.17
+   },
+   "LS_shuffled": {
+    "Bleu_4": 14.43,
+    "METEOR": 6.2,
+    "ROUGE_L": 16.39
+   },
+   "paired_gap": {
+    "Bleu_4": {
+     "own": 22.21,
+     "shuffled": 14.43,
+     "gap": 7.78,
+     "ci95": [
+      6.84,
+      8.72
+     ],
+     "video_specific_pct": 35.0
+    },
+    "METEOR": {
+     "own": 11.64,
+     "shuffled": 6.2,
+     "gap": 5.43,
+     "ci95": [
+      4.9,
+      6.01
+     ],
+     "video_specific_pct": 46.7
+    },
+    "ROUGE_L": {
+     "own": 24.17,
+     "shuffled": 16.39,
+     "gap": 7.78,
+     "ci95": [
+      6.9,
+      8.65
+     ],
+     "video_specific_pct": 32.2
+    }
+   },
+   "ls_bleu1": 22.21,
+   "ls_meteor": 11.64,
+   "ls_rougel": 24.17,
+   "gap_bleu1": 7.78,
+   "gap_meteor": 5.43,
+   "gap_rougel": 7.78,
+   "uniq_ratio": 0.6844,
+   "invented_word_rate": 0.0002,
+   "repeated_trigram_rate": 0.0006,
+   "flicker": 0.7187,
+   "constraint_fallbacks": 3,
+   "ms_per_emission": 3.72,
+   "elapsed_sec": 54.54,
+   "n_emissions": 14663
+  },
+  "beam3+vocab+norepeat3": {
+   "LS": {
+    "Bleu_4": 22.65,
+    "METEOR": 11.8,
+    "ROUGE_L": 24.73
+   },
+   "LS_shuffled": {
+    "Bleu_4": 14.3,
+    "METEOR": 6.28,
+    "ROUGE_L": 16.23
+   },
+   "paired_gap": {
+    "Bleu_4": {
+     "own": 22.65,
+     "shuffled": 14.3,
+     "gap": 8.35,
+     "ci95": [
+      7.37,
+      9.33
+     ],
+     "video_specific_pct": 36.9
+    },
+    "METEOR": {
+     "own": 11.8,
+     "shuffled": 6.28,
+     "gap": 5.51,
+     "ci95": [
+      4.96,
+      6.06
+     ],
+     "video_specific_pct": 46.7
+    },
+    "ROUGE_L": {
+     "own": 24.73,
+     "shuffled": 16.23,
+     "gap": 8.5,
+     "ci95": [
+      7.57,
+      9.42
+     ],
+     "video_specific_pct": 34.4
+    }
+   },
+   "ls_bleu1": 22.65,
+   "ls_meteor": 11.8,
+   "ls_rougel": 24.73,
+   "gap_bleu1": 8.35,
+   "gap_meteor": 5.51,
+   "gap_rougel": 8.5,
+   "uniq_ratio": 0.5926,
+   "invented_word_rate": 0.0,
+   "repeated_trigram_rate": 0.0005,
+   "flicker": 0.6445,
+   "constraint_fallbacks": 5,
+   "ms_per_emission": 11.06,
+   "elapsed_sec": 162.17,
+   "n_emissions": 14663
+  }
+ },
+ "accepted": {
+  "greedy": false,
+  "greedy+vocab": true,
+  "greedy+norepeat3": false,
+  "greedy+vocab+norepeat3": true,
+  "beam3+vocab+norepeat3": true
+ },
+ "chosen_variant": "beam3+vocab+norepeat3"
+}

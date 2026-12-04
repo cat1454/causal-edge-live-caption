@@ -1,0 +1,118 @@
+{
+ "split": "MEVA split-v3 DEV ONLY (14 train cams -> 5 unseen val cams; test_new_camera untouched)",
+ "n_train": 10355,
+ "n_val": 2896,
+ "val_cameras": [
+  "G300",
+  "G421",
+  "G509",
+  "G638",
+  "G639"
+ ],
+ "elapsed_sec": 744.4,
+ "cach1_22class": {
+  "baseline_r1_locked": {
+   "name": "baseline_r1_locked",
+   "top1_acc": 50.1,
+   "macro_f1": 38.82,
+   "balanced_acc_diag": 39.2,
+   "top3_acc": 81.46
+  },
+  "cach1a_posthoc_logit_adj": {
+   "name": "cach1a_posthoc_logit_adj",
+   "top1_acc": 50.38,
+   "macro_f1": 38.8,
+   "balanced_acc_diag": 42.23,
+   "top3_acc": 79.14,
+   "gamma_oof": 0.35,
+   "oof_macro_f1": 28.62,
+   "vs_baseline": {
+    "acc_diff": 0.0028,
+    "acc_ci95": [
+     -0.0072,
+     0.0118
+    ],
+    "macro_f1_diff": -0.0002,
+    "macro_f1_ci95": [
+     -0.0203,
+     0.016
+    ]
+   }
+  },
+  "cach1b_train_la_focal": {
+   "name": "cach1b_train_la_focal",
+   "top1_acc": 47.27,
+   "macro_f1": 35.44,
+   "balanced_acc_diag": 39.61,
+   "top3_acc": 77.73,
+   "max_causality_diff": 0.0,
+   "weight_delta": 82.22,
+   "vs_baseline": {
+    "acc_diff": -0.0283,
+    "acc_ci95": [
+     -0.0447,
+     -0.01
+    ],
+    "macro_f1_diff": -0.0338,
+    "macro_f1_ci95": [
+     -0.057,
+     -0.0134
+    ]
+   }
+  },
+  "cach1_combined_la_focal_blend": {
+   "name": "cach1_combined_la_focal_blend",
+   "top1_acc": 50.66,
+   "macro_f1": 38.67,
+   "balanced_acc_diag": 42.46,
+   "top3_acc": 80.84,
+   "alpha_oof": 0.25,
+   "max_causality_diff": 0.0,
+   "vs_baseline": {
+    "acc_diff": 0.0055,
+    "acc_ci95": [
+     -0.0072,
+     0.0169
+    ],
+    "macro_f1_diff": -0.0016,
+    "macro_f1_ci95": [
+     -0.0217,
+     0.0172
+    ]
+   }
+  }
+ },
+ "cach2a_11class": {
+  "posthoc_grouped_baseline": {
+   "top1_acc": 67.65,
+   "macro_f1": 58.95,
+   "balanced_acc_diag": 59.69
+  },
+  "trained_r1_11class_la_focal": {
+   "top1_acc": 65.71,
+   "macro_f1": 52.57,
+   "balanced_acc_diag": 56.16,
+   "gamma_oof": 0.0,
+   "max_causality_diff": 0.0,
+   "weight_delta": 71.73,
+   "vs_posthoc_grouped": {
+    "acc_diff": -0.0193,
+    "acc_ci95": [
+     -0.0391,
+     0.0012
+    ],
+    "macro_f1_diff": -0.0638,
+    "macro_f1_ci95": [
+     -0.0893,
+     -0.0471
+    ]
+   }
+  }
+ },
+ "cach2b_22class_multilabel_bce": {
+  "macro_auroc": 92.31,
+  "macro_ap": 43.22,
+  "max_causality_diff": 0.0,
+  "weight_delta": 84.6
+ }
+}
