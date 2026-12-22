@@ -2,9 +2,13 @@
 
 > **Strictly Causal (`max_causality_diff = 0.0`), 0-AGPL, 0-VLM-at-Runtime Edge CCTV Video Understanding & Per-Person Live Captioning**
 
-![System Architecture](figures/fig7_system_architecture_and_pipeline.png)
+**[Download Live v2.0.0](https://github.com/cat1454/causal-edge-live-caption/releases/tag/live-v2.0.0)** · [Setup and checksums](#2-model-weights) · [Original source](https://github.com/cat1454/causal-edge-live-caption/tree/27ce81a)
 
-## 1. Overview & Key Invariants
+Live v2 combines R1 v3 Scene4D action recognition, ViTPose+, scene memory, R4 v2 timelines and a refined GRU captioner for each person. It reuses R2, R3 and C2. The pipeline summarizes scenes in 15-second windows by default. The original architecture figure and benchmark results below describe the earlier models.
+
+![Original System Architecture](figures/fig7_system_architecture_and_pipeline.png)
+
+## 1. Original architecture and measurements
 
 This repository implements a strictly causal, real-time multi-person video understanding and live captioning system designed to run locally on a single **8 GB consumer GPU (RTX 4060 Laptop)** with **zero live VLM calls** and **zero AGPL dependencies**:
 
@@ -20,23 +24,45 @@ This repository implements a strictly causal, real-time multi-person video under
 
 ---
 
-## 2. Model Weights (Hosted on Google Drive)
+## 2. Model weights
 
-All **11 locked checkpoints (`530.90 MB` total)** + `SHA256SUMS.txt` are hosted publicly on Google Drive:
+### Live v2.0.0
 
-- **Google Drive Weights Folder:** https://drive.google.com/drive/folders/1F1C_---ODC6z5p2XAnBWNUg7EdZsgNeN?usp=sharing
+[GitHub Release](https://github.com/cat1454/causal-edge-live-caption/releases/tag/live-v2.0.0) · [Download SHA256SUMS.txt](https://github.com/cat1454/causal-edge-live-caption/releases/download/live-v2.0.0/SHA256SUMS.txt) · [Checksums pinned in this repository](scripts/SHA256SUMS.txt)
 
-### Automatic Download (Recommended)
+Run from the repository root. The default download fetches **six checkpoints (203.60 MB)** from GitHub. It checks each SHA-256 before installing, skips matching files and leaves existing files intact if a download fails.
+
 ```bash
-pip install -r requirements.txt
-python -m scripts.download_weights                 # download all 11 checkpoints (~531 MB) + verify SHA-256
-python -m scripts.download_weights --preset live   # download all Live Demo checkpoints (~313 MB)
-python -m scripts.download_weights --preset uca    # download only Official UCA checkpoint (~74 MB)
+python -m scripts.download_weights --preset live
+python -m scripts.download_weights --preset live --verify-only
 ```
 
-> **Integrating into a Frontend / Backend?** See the complete REST + MJPEG + RTSP/Webcam integration guide (CORS enabled, JSON schemas, React & cURL snippets) in **[docs/API_INTEGRATION.md](docs/API_INTEGRATION.md)**.
+For manual installation, save each file at its listed path and run the verification command. The checksum file uses bare filenames for checking all six downloads in one directory with `sha256sum -c SHA256SUMS.txt`.
 
-### Individual Checkpoints & Direct Links
+| Direct download | Destination | MB | SHA-256 |
+|---|---|---:|---|
+| [R1 v3 Scene4D](https://github.com/cat1454/causal-edge-live-caption/releases/download/live-v2.0.0/r1_v3_scene4d_dev_winner.pt) | `output/pt_scene_memory_full/r1_v3_scene4d_dev_winner.pt` | 82.05 | `89d9149209738e9e016d250432cdf91663ac0ebd4edf7bed02c80d92c2dba383` |
+| [R2 interaction](https://github.com/cat1454/causal-edge-live-caption/releases/download/live-v2.0.0/r2_late_gated_det.pt) | `output/pt_n2/r2_late_gated_det.pt` | 24.69 | `4d4ee3983321c353947517d68af7c5c47b811d19595df4d7bd8ca2d471973e27` |
+| [R3 attributes](https://github.com/cat1454/causal-edge-live-caption/releases/download/live-v2.0.0/r3_causal_temporal_det.pt) | `output/pt_n2/r3_causal_temporal_det.pt` | 20.62 | `78cd17ecc12ce94b0f0a14049f6ab149ae8dba9b7a852b1b6d420e0addbc5c75` |
+| [R4 v2 timeline](https://github.com/cat1454/causal-edge-live-caption/releases/download/live-v2.0.0/r4_v2_causal_trained.pt) | `output/pt_r4_v2/r4_v2_causal_trained.pt` | 7.25 | `50ce91e695a56c4b87441e45a716894a981ad684ae81f80efc745d0a7ed522fe` |
+| [C1 GRU refined](https://github.com/cat1454/causal-edge-live-caption/releases/download/live-v2.0.0/A_gru_s42_lr0.5_f1_T2.pt) | `output/pt_c1_refined/kaggle_out/out/A_gru_s42_lr0.5_f1_T2.pt` | 65.27 | `fed049d429f0ab09731fe4ca6f7ff6f83378d1c12dd67716a823cd720420e014` |
+| [C2 events](https://github.com/cat1454/causal-edge-live-caption/releases/download/live-v2.0.0/c2_event_captioner.pt) | `output/pt_stage3/c2_event_captioner.pt` | 3.73 | `bedd28ee7aae0096db7265fff07f9d02b2e0233e1dc547156abd52714eca5893` |
+
+The six files cover the trained heads. The first inference run also needs access to the pretrained D-FINE, CLIP and ViTPose+ models or a populated local cache.
+
+### Original weights and comparison
+
+[Google Drive archive with all 11 checkpoints](https://drive.google.com/drive/folders/1F1C_---ODC6z5p2XAnBWNUg7EdZsgNeN?usp=sharing) · [Original code and README](https://github.com/cat1454/causal-edge-live-caption/tree/27ce81a)
+
+Use a separate checkout for comparisons. The pipeline selects newer checkpoints automatically when present. The original demo uses the ActivityNet scene captioner and GPT-2 person captioner.
+
+```bash
+python -m pip install gdown
+python -m scripts.download_weights --preset legacy-live  # original web demo
+python -m scripts.download_weights --preset legacy       # all 11 original files
+python -m scripts.download_weights --preset uca          # official UCA checkpoint
+python -m scripts.download_weights --preset all          # both sets, 14 unique files
+```
 
 | Model | Target Local Path | Size | Google Drive Link | SHA-256 (prefix) |
 |---|---|---:|---|---|
@@ -96,11 +122,33 @@ python -m scripts.download_weights --preset uca    # download only Official UCA 
 
 ## 4. Quickstart
 
-### Run Live Edge Demo (`http://127.0.0.1:8010/`)
+### Run Live v2 on a local video
+
 ```bash
+python -m pip install -r requirements.txt
 python -m scripts.download_weights --preset live
+```
+
+Start Python from the repository root after downloading. Replace the example path with a local video. Use `device="cpu"` for a CPU check.
+
+```python
+from pathlib import Path
+from online_lvc_pt.live_pipeline import LivePerPersonPipeline
+
+pipeline = LivePerPersonPipeline(device="cuda")
+print(pipeline.describe_config())
+result = pipeline.process_video_stream(Path("example.mp4"), max_seconds=30)
+print(result)
+```
+
+### Run the original web demo (`http://127.0.0.1:8010/`)
+```bash
+python -m pip install -r requirements.txt
+python -m scripts.download_weights --preset legacy-live
 python -m scripts.run_pt_live_demo --host 127.0.0.1 --port 8010 --auto-start path/to/video.mp4
 ```
+
+[REST, MJPEG, RTSP and webcam integration guide](docs/API_INTEGRATION.md)
 
 ### Run Unit Tests (Causality, Decoding, Official Java `METEOR-1.5`)
 ```bash

@@ -11,8 +11,8 @@ git clone https://github.com/cat1454/causal-edge-live-caption.git
 cd causal-edge-live-caption
 pip install -r requirements.txt
 
-# Tải bộ trọng số Live Demo từ Google Drive (~313 MB, tự kiểm SHA-256)
-python -m scripts.download_weights --preset live
+# Tải bộ trọng số demo web gốc từ Google Drive (tự kiểm SHA-256)
+python -m scripts.download_weights --preset legacy-live
 
 # Chạy AI service (không tự mở video mẫu, sẵn sàng nhận lệnh từ FE/BE)
 python -m scripts.run_pt_live_demo --host 0.0.0.0 --port 8010 --auto-start ""

@@ -155,7 +155,15 @@ def test_locked_c1_person_v3_adapter_strict_causality():
     traj2[:, 5:] = torch.rand_like(traj2[:, 5:])
     pose2[:, 5:] = torch.rand_like(pose2[:, 5:])
 
-    if "backbone_tag" in ck and "norm_stats" in ck:
+    if ck.get("arch") in ("A_gru", "B_transformer"):
+        from online_lvc_pt.c1_arch_loader import load_c1_person_checkpoint
+
+        loaded = load_c1_person_checkpoint(ROOT / DEFAULT_C1_PERSON_CKPT)
+        coco = torch.zeros(1, loaded.coco_dim)
+        with torch.no_grad():
+            p1, _ = loaded.model.encode_prefix(tight, ctx, traj, coco, camera_invariant_pose_features(pose))
+            p2, _ = loaded.model.encode_prefix(tight2, ctx2, traj2, coco, camera_invariant_pose_features(pose2))
+    elif "backbone_tag" in ck and "norm_stats" in ck:
         from online_lvc_pt.c1_person_qwen25 import CausalPersonPrefixLM
         from online_lvc_pt.infra.lm_distilgpt2 import load_distilgpt2_backbone
 
