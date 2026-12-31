@@ -150,6 +150,10 @@ python -m scripts.run_pt_live_demo --host 127.0.0.1 --port 8010 --auto-start pat
 
 [REST, MJPEG, RTSP and webcam integration guide](docs/API_INTEGRATION.md)
 
+### Train the Live v2 heads
+
+The script behind each released checkpoint, the run order and the data you need to supply are listed in [docs/TRAINING.md](docs/TRAINING.md) (Vietnamese).
+
 ### Run Unit Tests (Causality, Decoding, Official Java `METEOR-1.5`)
 ```bash
 pytest -q tests/test_pt_n4_c1_person.py tests/test_pt_pycocoevalcap_java.py

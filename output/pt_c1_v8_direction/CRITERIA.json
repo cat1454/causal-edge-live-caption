@@ -1,0 +1,30 @@
+{
+ "hypothesis": "v8-direction: v7-daily recipe + K=16 extra sit/stand tubes, a sit-vs-stand sentence loss and K=16 tubes of the other daily families per step writes the direction of sit-down / stand-up tubes right more often and reversed less often than v7-daily",
+ "arm": "template_mix, chosen on dev tubes cut from the train split (DEV_RULE.json, DEV_RULE_2.json); seeds [42, 102, 202], full train split",
+ "primary": "net = right - reversed (%), averaged over sit_down and stand_up, on the v7 action holdout",
+ "adopt_if_all": {
+  "net_up_on_every_seed": "net higher than v7-daily on 3/3 seeds",
+  "net_ci_above_zero": "95% recording-group bootstrap interval (2000 draws) of the seed-mean difference above 0",
+  "reversed_down_on_every_seed": "reversed rate lower than v7-daily on 3/3 seeds",
+  "other_added_kept": "macro over the 7 other added families falls by at most 3.0 points against v7-daily",
+  "not_added_kept": "macro over the 4 families not added falls by at most 3.0 points against v7-daily",
+  "claims_kept": "share of other-action tubes (without lie_down) said to sit down or stand up rises by at most 3.0 points against v7-daily",
+  "still_passes_v7_gates_against_v5": "all six gates of v7 CRITERIA.json, same thresholds, against v5"
+ },
+ "report_only": "WiMANS; per-family, per-source and per-seed rates; Fixed-Val against v7-daily",
+ "caveats": [
+  "the holdout was already scored once for v7-daily, and its sit/stand errors motivated this run; it was not used to choose the arm",
+  "the holdout keeps 1 tube (cctv_har__grab__UCFCRIME_Stealing044_grab_1, pick_up) that the mis-tracking filter should have dropped",
+  "agrees() filtered the train captions and scores the holdout, and the sentence loss uses sit/stand wording: read captions by hand"
+ ],
+ "never": "Locked-Test is not used; passing does not change the live default (v5 s102)",
+ "sha256": {
+  "online_lvc_pt/action_agreement.py": "51b0294f5027fe12c705d117a811173988842a0b4f6118612231b25411d9ffec",
+  "output/pt_c1_v7_daily/extra_train.jsonl": "f6d167ceeff93c53ec0488d861936c34c8b44b35f5466bb5577ae0b77db89693",
+  "output/pt_c1_v7_daily/holdout.jsonl": "9543630d38a0c3ac8c410737e9933f8af5a7eab9e9d3e3c371e82ba49e3c074a",
+  "output/pt_c1_v7_daily/V7_VS_V5.json": "8c1d6794f472965abf99907bbe0ff36efc52c0278cfa706abec175712479b55d",
+  "scripts/train_pt_c1_person_v8_direction.py": "468216e5873b862284a4a96d93af01f5c4212bf298c4b6085b654d655b82eb9a",
+  "scripts/train_pt_c1_person_v5.py": "572741744176d658bf988b9078a2a6d09ddc3e80b018d92b6552f4e26cf456bc",
+  "scripts/compare_pt_c1_v8_direction.py": "09ce92bc14fe049eef6c17fa7e21aadaffc2e0079583a8951854f32a2037ffcd"
+ }
+}

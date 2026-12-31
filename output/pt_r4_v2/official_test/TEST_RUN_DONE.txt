@@ -1,0 +1,2 @@
+ONE-SHOT R4 V2 TEST COMPLETED at 2026-12-14T04:48:32
+ckpt=D:\New folder\live_caption_ai_v1\output\pt_r4_v2\r4_v2_causal_trained.pt

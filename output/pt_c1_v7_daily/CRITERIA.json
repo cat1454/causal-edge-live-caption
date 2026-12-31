@@ -1,0 +1,58 @@
+{
+ "hypothesis": "v7-daily: v5 DistilGPT-2 recipe + everyday-action silver tubes describes the labelled action more often than v5",
+ "arms": "v5 checkpoints s42/s102/s202 vs v7-daily s42/s102/s202, paired by seed, v5 checkpoint selection on N4-Fixed-Val",
+ "primary": "macro over the added families of the share of holdout captions that agree with the human action label",
+ "adopt_if_all": {
+  "added_up_on_every_seed": "primary higher than v5 on 3/3 seeds",
+  "added_ci_above_zero": "95% recording-group bootstrap interval (2000 draws) of the seed-mean difference above 0",
+  "slow_sources_up": "difference > 0 over the added_slow families on ['charades_transition', 'msr_daily3d'] alone, whose steps are close to the 1 s of v5",
+  "other_families_kept": "macro over families not added falls by at most 3.0 points",
+  "meteor_kept": "Fixed-Val METEOR seed mean falls by at most 0.3",
+  "halluc_kept": "Fixed-Val hallucinated-caption rate rises by at most 1.0 points"
+ },
+ "families": {
+  "added": {
+   "stand_up": 57,
+   "sit_down": 54,
+   "turn": 14,
+   "wave": 12,
+   "smile_laugh": 11,
+   "lie_down": 33,
+   "fall": 44,
+   "climb_stairs": 12,
+   "object_use": 36
+  },
+  "other": {
+   "walk": 57,
+   "run": 24,
+   "pick_up": 27,
+   "eat": 14
+  },
+  "added_slow": {
+   "stand_up": 57,
+   "sit_down": 54,
+   "object_use": 36
+  }
+ },
+ "too_small_report_only": {
+  "brush_hair": 8,
+  "clap": 6,
+  "drink": 6,
+  "pour": 7,
+  "smoke": 4,
+  "talk": 2
+ },
+ "report_only": "WiMANS macro accuracy and neighbour leak; per-source and per-family rates",
+ "caveats": [
+  "agrees() also filtered the added captions, so wording alone can raise the primary score; read a sample and WiMANS next to it",
+  "the holdout has the same four sources as the added tubes (other videos and recording groups), so a gain is in-domain evidence"
+ ],
+ "short_steps": "tubes are kept as they are; short-step sources are HMDB51 and CCTV-HAR",
+ "never": "Locked-Test is not used; passing does not change the live default (v5 s102)",
+ "sha256": {
+  "online_lvc_pt/action_agreement.py": "51b0294f5027fe12c705d117a811173988842a0b4f6118612231b25411d9ffec",
+  "online_lvc_pt/tube_identity.py": "c2f0f2440c84f98371474a734b8ce8b1d546d9787eb5d460be697ddcd82bdf06",
+  "output/pt_c1_v7_daily/extra_train.jsonl": "f6d167ceeff93c53ec0488d861936c34c8b44b35f5466bb5577ae0b77db89693",
+  "output/pt_c1_v7_daily/holdout.jsonl": "9543630d38a0c3ac8c410737e9933f8af5a7eab9e9d3e3c371e82ba49e3c074a"
+ }
+}

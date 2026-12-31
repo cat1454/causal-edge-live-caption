@@ -238,18 +238,26 @@ def compute_soda_c_dataset_java(
     meteor: OfficialJavaMeteor | None = None,
     use_ptb: bool = True,
 ) -> dict[str, float]:
-    """Compute exact Fujita et al. (ECCV 2020) `SODA_c` with official Java METEOR-1.5.
+    """Compute Fujita et al. (ECCV 2020) SODA variants with official Java METEOR-1.5.
 
-    Returns both:
-      - `soda_c_fujita`: exact `fujiso/SODA` `SODA_c` (`DP` maximizes `sum(IoU * METEOR)` to pick
-        monotone alignment `A*` with `IoU > 0`, then scores `P = sum_{A*} METEOR / |P|`,
-        `R = sum_{A*} METEOR / |G|`, `F1 = 2PR/(P+R)`).
-      - `soda_c_iou_weighted`: strict IoU-weighted variant (`P = sum_{A*} (IoU * METEOR) / |P|`,
-        `R = sum_{A*} (IoU * METEOR) / |G|`, `F1 = 2PR/(P+R)`).
+    Scale audit note (Pha 0.4, verified against unmodified `third_party/soda/soda.py`):
+      - Official `fujiso/SODA` `SODA_c` (`soda.py -s c -m Meteor`) runs monotone DP on
+        `W[i, j] = IoU * METEOR` AND divides that exact weighted sum `max_score = sum_{A*} (IoU * METEOR)`
+        by `|P|` and `|G|`. That exact official score is `soda_c_official` (legacy alias: `soda_c_iou_weighted`).
+      - Official `fujiso/SODA` `SODA_b` (`soda.py -s b -m Meteor`) runs monotone DP on `IoU` alone and sums
+        unweighted `METEOR` along the IoU-optimal path (`soda_b_official`).
+      - Legacy key `soda_c_fujita` summed unweighted `METEOR` along the `IoU * METEOR` DP path (an inflated
+        `SODA_b`-scale hybrid, ~2x higher than true `SODA_c`). Kept only for backward compatibility; always
+        report `soda_c_official` (`soda_c_iou_weighted`) when comparing against published `SODA_c` numbers.
     """
     vids = sorted(set(pred_by_vid.keys()) & set(gt_by_vid.keys()))
     if not vids:
-        return {"soda_c_fujita": 0.0, "soda_c_iou_weighted": 0.0}
+        return {
+            "soda_c_official": 0.0,
+            "soda_b_official": 0.0,
+            "soda_c_iou_weighted": 0.0,
+            "soda_c_fujita": 0.0,
+        }
 
     # 1. PTB-tokenize every unique caption string once
     all_caps: dict[int, list[str]] = {}
@@ -297,6 +305,7 @@ def compute_soda_c_dataset_java(
     # 3. Monotone DP alignment per video
     fujita_f1s: list[float] = []
     weighted_f1s: list[float] = []
+    soda_b_f1s: list[float] = []
     for vid in vids:
         preds = sorted(pred_by_vid[vid], key=lambda e: (float(e["start"]), float(e["end"])))
         gts = sorted(gt_by_vid[vid], key=lambda e: (float(e["start"]), float(e["end"])))
@@ -304,10 +313,13 @@ def compute_soda_c_dataset_java(
         if m == 0 or n == 0:
             fujita_f1s.append(0.0)
             weighted_f1s.append(0.0)
+            soda_b_f1s.append(0.0)
             continue
 
         dp = [[0.0] * (n + 1) for _ in range(m + 1)]
         bt = [[0] * (n + 1) for _ in range(m + 1)]  # 1=up(i-1,j), 2=left(i,j-1), 3=diag(match)
+        dp_b = [[0.0] * (n + 1) for _ in range(m + 1)]
+        bt_b = [[0] * (n + 1) for _ in range(m + 1)]
         met_mat = [[0.0] * n for _ in range(m)]
         iou_mat = [[0.0] * n for _ in range(m)]
 
@@ -333,7 +345,19 @@ def compute_soda_c_dataset_java(
                 dp[i][j] = best_v
                 bt[i][j] = best_op
 
-        # Backtrack optimal monotone alignment A*
+                # Official SODA_b DP: aligns purely on IoU > 0, then sums unweighted METEOR
+                best_vb = dp_b[i - 1][j]
+                best_opb = 1
+                if dp_b[i][j - 1] > best_vb:
+                    best_vb = dp_b[i][j - 1]
+                    best_opb = 2
+                if iou > 0.0 and dp_b[i - 1][j - 1] + iou > best_vb:
+                    best_vb = dp_b[i - 1][j - 1] + iou
+                    best_opb = 3
+                dp_b[i][j] = best_vb
+                bt_b[i][j] = best_opb
+
+        # Backtrack optimal monotone alignment A* (for IoU * METEOR)
         i, j = m, n
         sum_met = 0.0
         sum_w = 0.0
@@ -349,14 +373,35 @@ def compute_soda_c_dataset_java(
             else:
                 j -= 1
 
+        # Backtrack optimal IoU alignment A_b* (for SODA_b)
+        ib, jb = m, n
+        sum_met_b = 0.0
+        while ib > 0 and jb > 0:
+            opb = bt_b[ib][jb]
+            if opb == 3:
+                sum_met_b += met_mat[ib - 1][jb - 1]
+                ib -= 1
+                jb -= 1
+            elif opb == 1:
+                ib -= 1
+            else:
+                jb -= 1
+
         p_f, r_f = sum_met / float(m), sum_met / float(n)
         fujita_f1s.append((2.0 * p_f * r_f / (p_f + r_f)) if (p_f + r_f) > 0.0 else 0.0)
         p_w, r_w = sum_w / float(m), sum_w / float(n)
         weighted_f1s.append((2.0 * p_w * r_w / (p_w + r_w)) if (p_w + r_w) > 0.0 else 0.0)
+        p_b, r_b = sum_met_b / float(m), sum_met_b / float(n)
+        soda_b_f1s.append((2.0 * p_b * r_b / (p_b + r_b)) if (p_b + r_b) > 0.0 else 0.0)
 
+    c_off = round(100.0 * float(np.mean(weighted_f1s)), 2)
+    b_off = round(100.0 * float(np.mean(soda_b_f1s)), 2)
+    hybrid_unw = round(100.0 * float(np.mean(fujita_f1s)), 2)
     return {
-        "soda_c_fujita": round(100.0 * float(np.mean(fujita_f1s)), 2),
-        "soda_c_iou_weighted": round(100.0 * float(np.mean(weighted_f1s)), 2),
+        "soda_c_official": c_off,
+        "soda_b_official": b_off,
+        "soda_c_iou_weighted": c_off,
+        "soda_c_fujita": hybrid_unw,
     }
 
 

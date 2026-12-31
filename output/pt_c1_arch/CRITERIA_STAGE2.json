@@ -1,0 +1,47 @@
+{
+ "date": "2026-12-17",
+ "question": "Does tuning the top of CLIP-L/14 on train tubes help the self-trained A_gru caption model, compared with the same extra training with CLIP frozen?",
+ "parent": "output/pt_c1_arch/CRITERIA.json (stage2 section); stage 1 result output/pt_c1_arch/STAGE1.json",
+ "base": {
+  "arm": "A_gru (higher mean stage-1 selection score than B_transformer: 57.43 vs 56.85)",
+  "checkpoints": "stage-1 A_gru_s42_lr0.5_f1.pt, A_gru_s102_lr0.5_f1.pt, A_gru_s202_lr0.5_f1.pt (kernel pipilegend/pbl6-pt-c1-arch-comparison), each seed starts from its own"
+ },
+ "inputs": {
+  "recut": "tight (pad 0.13) and ctx (pad 1.5) square crops of every train and Fixed-Val tube step are cut again from the source video, resized like the extractors (bicubic, antialias, 224) and stored as uint8 lossless WebP; Locked-Test is never cut",
+  "boxes": "MEVA v4: frame_indices and gt_frame_boxes of meva_v4_candidates.json.gz; AVA: the boxes and timestamps of the original AVA tube extractor; Charades and local: the extractor's own boxes if they can be recovered, else the stored trajectory",
+  "both_arms": "D_cliptune and D_control read the same recut crops; tight and ctx go through the arm's CLIP and are standardised with the frozen v5 ns_tight / ns_ctx mean and std; pose, trajectory and COCO inputs stay as in the v5 cache",
+  "crop_check": "before any training, frozen CLIP features of the recut crops are compared with the cached raw features (cosine per step, tight and ctx). Reported per source: median, 5th percentile, share below 0.95",
+  "crop_gate": "the run stops for review if MEVA or AVA has median tight cosine below 0.99, or any source has median below 0.90",
+  "dropped_tubes": "a train tube whose mean tight cosine is below 0.80 (probably a different person or frame) is dropped from both arms; Fixed-Val tubes are never dropped; counts are reported"
+ },
+ "arms": {
+  "D_cliptune": "CLIP-L/14 vision encoder layers 22 and 23 (the last 2 of 24, 0-based) and post_layernorm trainable, one CLIP shared by tight and ctx; everything below stays frozen and in eval mode; the A_gru captioner is trained too",
+  "D_control": "same as D_cliptune with CLIP fully frozen (its features may be computed once)"
+ },
+ "training": {
+  "epochs": 6,
+  "batch": 48,
+  "loss": "v5 loss unchanged (label smoothing 0.05, margin 0.45 x 0.35, clarity 0.25)",
+  "optimizer": "AdamW; captioner lr 1e-4 (0.2 x the stage-1 A_gru rate 5e-4), weight decay 0.02; CLIP lr 1e-5, weight decay 0.01",
+  "schedule": "linear warmup over the first 5% of steps, then cosine per step to 5e-6 (captioner) and 1e-7 (CLIP); gradient clip 1.0",
+  "precision": "Kaggle T4, FP16 autocast with GradScaler; GRUs run in float32 as in stage 1; both arms on the same GPU type",
+  "augmentation": "none",
+  "train_only": "CLIP gets gradients from train tubes only; Fixed-Val is forward only, in eval mode",
+  "checkpoint": "Fixed-Val after epoch 0 (stage-1 model on recut inputs) and every epoch; keep the highest selection score = ROUGE-L + 0.5 x grounding gap - 0.5 x defect pct (the v5 rule)"
+ },
+ "adopt_if_all": {
+  "better_than_control": "Fixed-Val METEOR D_cliptune - D_control above 0 on 3/3 seeds and session_key bootstrap CI95 (2000 draws, per-tube METEOR averaged over seeds) above 0",
+  "no_more_hallucination": "hallucinated-caption rate at most 1.0 point above D_control",
+  "causal": "changing future frames moves past outputs by less than 1e-5, for the tuned CLIP plus captioner",
+  "really_tuned": "norm of the CLIP weight change > 0 for D_cliptune and exactly 0 for D_control"
+ },
+ "report_only": "BLEU, ROUGE-L, CIDEr-D, grounding gap, defects, unique ratio, prefix Live Score, per-source METEOR, crop check table, batched latency with the tuned CLIP, minutes per epoch",
+ "locked_test": "not read in stage 2; the single Locked-Test call stays at the very end as in CRITERIA.json",
+ "caveats": [
+  "both arms see recut crops, so their numbers are not comparable with stage 1 numbers made from the cached features",
+  "Charades and local crops rebuilt from trajectories matched the cached features at a median cosine of only about 0.91 in the H2 check (2026-12-16); both arms share this, but those rows carry noisier inputs",
+  "Fixed-Val picks the checkpoint and is reported, so its numbers are optimistic for both arms",
+  "references are Qwen3-VL silver captions"
+ ],
+ "live_default": "v5 s102 stays the live default whatever the result"
+}

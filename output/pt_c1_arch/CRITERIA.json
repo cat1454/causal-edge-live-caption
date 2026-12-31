@@ -1,0 +1,39 @@
+{
+ "date": "2026-12-17",
+ "question": "Which per-person caption architecture works best on identical data (N4-v5), features, loss, epochs and GPU type, and does fine-tuning the top of CLIP help a caption decoder that is trained from scratch?",
+ "stage1": {
+  "arms": {
+   "A_gru": "causal GRU encoder + GRU decoder with attention, all caption parts trained from scratch",
+   "B_transformer": "causal RoPE Transformer encoder (same as C) + Transformer decoder, all caption parts trained from scratch",
+   "C_gpt2_top2": "v5 model: same encoder as B + DistilGPT-2, top 2 blocks tuned",
+   "C_gpt2_all6": "same as C_gpt2_top2 with all 6 blocks tuned (word embeddings stay frozen)"
+  },
+  "shared": "N4-v5 train 7170 tubes, five v5 inputs, v5 loss (label smoothing 0.05, margin 0.45 x 0.35, clarity 0.25), batch 48, 30 epochs, cosine over 30 epochs, Kaggle T4 FP16, beam 2, repetition penalty 1.15, no repeated 3-gram, cut at the first period",
+  "parameter_match": "trained parameters of A and B differ by at most 10%",
+  "lr_search": "multipliers 0.5 / 1 / 2 of the arm's base rate on seed 42 for A, B and C_gpt2_top2; the best selection score wins, ties go to the smaller rate; C_gpt2_all6 takes the multiplier of C_gpt2_top2",
+  "base_lr": {"A_gru": 0.001, "B_transformer": 0.0005, "C_gpt2": "adapter 0.001, language model 0.00005"},
+  "seeds": [42, 102, 202],
+  "checkpoint": "every 2 epochs on N4-Fixed-Val, highest ROUGE-L + 0.5 * grounding gap - 0.5 * defect pct (the v5 rule)",
+  "data_amount": "25% and 50% of train (nested random subsets, seed 42 order) for A, B, C_gpt2_top2 at seed 42 with the chosen rate and 30 epochs",
+  "primary": "METEOR on N4-Fixed-Val, seed mean; contrasts B-A, C_gpt2_top2-B, C_gpt2_all6-C_gpt2_top2 with a 95% bootstrap over session_key (2000 draws) of per-tube METEOR averaged over seeds. A difference is claimed only if the interval excludes 0 and the sign agrees on all 3 seeds",
+  "report_only": "BLEU, ROUGE-L, CIDEr-D, gaps, hallucination, defects, unique ratio, prefix Live Score, parameters, batched latency, loss curves"
+ },
+ "stage2": {
+  "base": "the arm among A_gru and B_transformer with the higher mean selection score over the 3 seeds",
+  "arms": "D_cliptune: top 2 CLIP-L/14 blocks + final norm tuned on train tubes only; D_control: same extra epochs with CLIP frozen. Same 3 seeds, each from its own stage 1 checkpoint",
+  "adopt_if_all": {
+   "better_than_control": "METEOR D_cliptune - D_control above 0 on 3/3 seeds and session bootstrap CI95 above 0",
+   "no_more_hallucination": "hallucinated-caption rate at most 1.0 point above D_control",
+   "causal": "future change moves past outputs by less than 1e-5"
+  },
+  "details": "learning rates, epochs and crop checks are written to CRITERIA_STAGE2.json before any stage 2 training"
+ },
+ "locked_test": "N4-Locked-Test is read once, at the very end, in one call: one final seed per arm (highest selection score on Fixed-Val). It is not in any Kaggle package and decides nothing. The old v5 s102 had its own run on 2026-12-14",
+ "caveats": [
+  "Fixed-Val chooses rates and checkpoints and is also reported, so its numbers are optimistic for every arm",
+  "C was already tuned in earlier versions; A and B get the 3-rate search only",
+  "references are Qwen3-VL silver captions, not human text",
+  "the published v5 numbers come from 12 epochs BF16 on an RTX 4060 and are shown separately"
+ ],
+ "live_default": "v5 s102 stays the live default whatever the result"
+}

@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-20",
+  "title": "C1-Person Scratch Architecture Refinement (Options 1A + 2A)",
+  "locked_test_policy": "N4-Locked-Test is strictly LOCKED (TEST_RUN_DONE.txt). Zero te_* keys packaged or read.",
+  "hardware": "Kaggle 2x Tesla T4 FP16 (0 CU). No local GPU used for training or benchmark scoring.",
+  "arms": {
+    "A_gru_T1": "GRUPersonCaptioner refined on clean N4-v5 (7,170 tubes), warmup+reg+word_dropout",
+    "B_transformer_T1": "TransformerPersonCaptioner refined on clean N4-v5 (7,170 tubes), warmup+reg+word_dropout",
+    "A_gru_T2": "GRUPersonCaptioner refined on N4-v5 + filtered v9_cctvneg daily actions (fall+lie_down capped <= walk+run from cctv_har) + light sit/stand direction margin",
+    "B_transformer_T2": "TransformerPersonCaptioner refined on N4-v5 + filtered v9_cctvneg daily actions (fall+lie_down capped <= walk+run from cctv_har) + light sit/stand direction margin"
+  },
+  "shared_hyperparams": {
+    "seeds": [42, 102, 202],
+    "epochs": 24,
+    "patience_evals": 4,
+    "batch_size": 48,
+    "warmup_epochs": 1.0,
+    "dropout": 0.30,
+    "dec_dropout": 0.25,
+    "word_dropout": 0.15,
+    "weight_decay": 0.05,
+    "label_smoothing": 0.08,
+    "lr_mult": {
+      "A_gru": 0.5,
+      "B_transformer": 2.0
+    },
+    "t2_sit_stand_weight": 0.20,
+    "decoding_sweep": [
+      {"num_beams": 2, "no_repeat_ngram_size": 3},
+      {"num_beams": 4, "no_repeat_ngram_size": 3},
+      {"num_beams": 4, "no_repeat_ngram_size": 2}
+    ]
+  },
+  "selection_score_formula": "ROUGE-L + 0.5 * grounding_gap_rl - 0.5 * defect_pct (eval every 2 epochs on N4-Fixed-Val)",
+  "promote_gate": {
+    "fixed_val": "Either (METEOR >= 24.24 AND CIDEr >= 128.7) OR (Halluc% <= 9.0 AND Defect% <= 0.5 AND METEOR >= 24.09)",
+    "cafe_dev_unique_20": "small_obj_halluc <= 1/20 (target 0/20), privacy_violations == 0, unique >= 13/15",
+    "place_f_13": "false_red <= 1/13, privacy_violations == 0",
+    "msrvtt_one_person_67": "METEOR >= 19.5, false_fall <= 0.5%",
+    "wimans_749": "macro_action_acc >= 40.0%, walk_acc >= 45.0%",
+    "causality": "max_causality_diff < 1e-5, enc_weight_delta > 0, dec_weight_delta > 0"
+  },
+  "fallback_policy": "If no refined arm meets the full gate, pick the best passing checkpoint among Stage-1 A_gru s42, B_transformer s42, and live default v5 DistilGPT-2 s102 after running the same real-world Cafe/WiMANS/MSR-VTT audit."
+}
