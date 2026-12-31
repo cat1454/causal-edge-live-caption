@@ -51,6 +51,7 @@ from online_lvc_pt.infra.pose_vitpose import (
     camera_invariant_pose_features,
     preprocess_pose_crop_gpu,
 )
+from online_lvc_pt.infra.track_identity import TrackIdentityRegistry
 from online_lvc_pt.infra.tracker_causal import CausalByteTracker, zone_from_box
 from online_lvc_pt.meva_crops import (
     DEFAULT_PAD_RATIO,
@@ -91,6 +92,8 @@ from online_lvc_pt.scene_memory import (
 from online_lvc_pt.scene_summary import PersonTrack, summarize_scene
 
 CTX_PAD_RATIO = 1.5  # total square side = 2.5x max(bw, bh) for C1-Person-GPT2 v3 local context
+MAX_CONTIGUOUS_TICK_GAP_SEC = 2.0  # Recognition runs at ~1 Hz; gaps > 2.0 s start a new contiguous run
+MIN_R4_CHUNK_LEN = 2
 DEFAULT_R1_V2_CKPT = Path("output/pt_r1_v2_sahi_pose/r1_v2_dev_winner.pt")
 DEFAULT_R1_V3_SCENE4D_CKPT = Path("output/pt_scene_memory_full/r1_v3_scene4d_dev_winner.pt")
 DEFAULT_R1_BEST_CKPT = DEFAULT_R1_V3_SCENE4D_CKPT if DEFAULT_R1_V3_SCENE4D_CKPT.is_file() else DEFAULT_R1_V2_CKPT
@@ -134,12 +137,14 @@ def _preprocess_crop_gpu(
 ) -> torch.Tensor:
     x1, y1, x2, y2 = box
     crop = frame_1[:, :, y1:y2, x1:x2]
+    if crop.device.type == "mps":
+        crop = crop.cpu()
     h, w = crop.shape[-2:]
     scale = INPUT_SIZE / min(h, w)
     nh, nw = max(INPUT_SIZE, round(h * scale)), max(INPUT_SIZE, round(w * scale))
     resized = F.interpolate(crop, size=(nh, nw), mode="bicubic", align_corners=False, antialias=True).clamp_(0.0, 1.0)
     top, left = (nh - INPUT_SIZE) // 2, (nw - INPUT_SIZE) // 2
-    return (resized[:, :, top : top + INPUT_SIZE, left : left + INPUT_SIZE] - mean_t) / std_t
+    return (resized[:, :, top : top + INPUT_SIZE, left : left + INPUT_SIZE].to(mean_t.device) - mean_t) / std_t
 
 
 def nearby_coco_objects(person_box: list[float], det_out: dict[str, Any], min_score: float = 0.30) -> list[str]:
@@ -221,6 +226,7 @@ class LiveStreamState:
     """In-memory per-camera causal streaming state (zero disk persistence, zero future lookahead)."""
 
     tracker: CausalByteTracker = field(default_factory=CausalByteTracker)
+    identities: TrackIdentityRegistry = field(default_factory=TrackIdentityRegistry)
     histories: dict[int, _TrackHistory] = field(default_factory=dict)
     timings: dict[str, list[float]] = field(
         default_factory=lambda: {
@@ -253,6 +259,40 @@ class LiveStreamState:
     c1_privacy_sanitized: int = 0
     place: str = ""  # name of the place this camera watches, set by the user
     object_seen: dict[str, list[tuple[float, int]]] = field(default_factory=dict)  # static label -> (second, count) at each rise
+
+
+def _current_run_start(timestamps: list[float], max_gap_sec: float = MAX_CONTIGUOUS_TICK_GAP_SEC) -> int:
+    """Return the first index of the latest contiguous run (adjacent gaps <= `max_gap_sec`)."""
+    for i in range(len(timestamps) - 1, 0, -1):
+        if timestamps[i] - timestamps[i - 1] > max_gap_sec:
+            return i
+    return 0
+
+
+def _contiguous_run_spans(
+    timestamps: list[float], max_gap_sec: float = MAX_CONTIGUOUS_TICK_GAP_SEC
+) -> list[tuple[int, int]]:
+    """Split `timestamps` into `[start, end)` contiguous runs where adjacent gaps <= `max_gap_sec`."""
+    n = len(timestamps)
+    if n == 0:
+        return []
+    starts = [0] + [i for i in range(1, n) if timestamps[i] - timestamps[i - 1] > max_gap_sec]
+    return list(zip(starts, starts[1:] + [n], strict=True))
+
+
+def _split_run_chunks(start: int, end: int, max_len: int) -> list[tuple[int, int]]:
+    """Split `[start, end)` into consecutive chunks of length <= `max_len`, never leaving a 1-tick tail."""
+    chunks: list[tuple[int, int]] = []
+    cur = start
+    while cur < end:
+        rem = end - cur
+        if rem <= max_len:
+            chunks.append((cur, end))
+            break
+        step = max_len - 1 if (rem - max_len) == 1 else max_len
+        chunks.append((cur, cur + step))
+        cur += step
+    return chunks
 
 
 def _left_pad_window(seq: list[np.ndarray], win_len: int = 8) -> np.ndarray:
@@ -364,6 +404,7 @@ class LivePerPersonPipeline:
         self.c1_decoder = validate_c1_decoder(c1_decoder)
         self.c1_no_repeat_ngram = max(0, int(c1_no_repeat_ngram))
         self.device = device
+        self.heads_device = "cpu" if device.startswith("mps") else device
         self.max_active_tracks = max(1, int(max_active_tracks))
         self.dtype = torch.float16 if device.startswith("cuda") else torch.float32
         self.use_sahi = bool(use_sahi)
@@ -402,19 +443,19 @@ class LivePerPersonPipeline:
             self.action_names = list(r1_raw["classes"])
             self.r1_unknown_thresh = float(r1_unknown_thresh) if r1_unknown_thresh is not None else 0.45
             for f in r1_raw["folds"]:
-                m = R1PersonActionHead(r1_cfg).to(self.device).eval()
-                m.load_state_dict({k: v.to(self.device) for k, v in f["state_dict"].items()})
+                m = R1PersonActionHead(r1_cfg).to(self.heads_device).eval()
+                m.load_state_dict({k: v.to(self.heads_device) for k, v in f["state_dict"].items()})
                 entry: dict[str, Any] = {
                     "model": m,
-                    "mean": torch.tensor(np.asarray(f["clip_mean"], dtype=np.float32).reshape(1, 1, -1), device=self.device),
-                    "std": torch.tensor(np.asarray(f["clip_std"], dtype=np.float32).reshape(1, 1, -1), device=self.device),
+                    "mean": torch.tensor(np.asarray(f["clip_mean"], dtype=np.float32).reshape(1, 1, -1), device=self.heads_device),
+                    "std": torch.tensor(np.asarray(f["clip_std"], dtype=np.float32).reshape(1, 1, -1), device=self.heads_device),
                 }
                 if self.r1_pose_dim > 0 and f.get("pose_mean") is not None and f.get("pose_std") is not None:
                     entry["pose_mean"] = torch.tensor(
-                        np.asarray(f["pose_mean"], dtype=np.float32).reshape(1, 1, -1), device=self.device
+                        np.asarray(f["pose_mean"], dtype=np.float32).reshape(1, 1, -1), device=self.heads_device
                     )
                     entry["pose_std"] = torch.tensor(
-                        np.asarray(f["pose_std"], dtype=np.float32).reshape(1, 1, -1), device=self.device
+                        np.asarray(f["pose_std"], dtype=np.float32).reshape(1, 1, -1), device=self.heads_device
                     )
                 self.r1_v2_folds.append(entry)
         else:
@@ -460,15 +501,15 @@ class LivePerPersonPipeline:
         self.r4_cfg = R4Config(**r4_raw["config"])
         self.r4_models = []
         for f in r4_raw["folds"]:
-            m = R4StateBoundaryModel(self.r4_cfg).to(device).eval()
-            m.load_state_dict({k: v.to(device) for k, v in f["state_dict"].items()})
+            m = R4StateBoundaryModel(self.r4_cfg).to(self.heads_device).eval()
+            m.load_state_dict({k: v.to(self.heads_device) for k, v in f["state_dict"].items()})
             self.r4_models.append(m)
 
         # 5. Load self-trained C2 verified captioner
         c2_raw = torch.load(stage3_dir / "c2_event_captioner.pt", map_location="cpu", weights_only=False)
         self.c2_tok = C2WordTokenizer(c2_raw["vocab"])
-        self.c2_model = C2EvidenceCaptionDecoder(C2Config(**c2_raw["config"])).to(device).eval()
-        self.c2_model.load_state_dict({k: v.to(device) for k, v in c2_raw["state_dict"].items()})
+        self.c2_model = C2EvidenceCaptionDecoder(C2Config(**c2_raw["config"])).to(self.heads_device).eval()
+        self.c2_model.load_state_dict({k: v.to(self.heads_device) for k, v in c2_raw["state_dict"].items()})
 
         # 6. Load optional self-trained C1-Person v5 (Stratified 32B-distilled, DistilGPT-2 or Qwen2.5-0.5B)
         #    with automatic backward-compatible support for legacy v3 C1PersonGPT2Captioner checkpoints
@@ -486,7 +527,7 @@ class LivePerPersonPipeline:
             elif LEGACY_C1_PERSON_V3_CKPT.is_file():
                 c1_path = LEGACY_C1_PERSON_V3_CKPT
         if c1_path is not None and c1_path.is_file():
-            loaded_c1 = load_c1_person_checkpoint(c1_path, device=device, verify_provenance=verify_provenance)
+            loaded_c1 = load_c1_person_checkpoint(c1_path, device=self.heads_device, verify_provenance=verify_provenance)
             for p in loaded_c1.model.parameters():
                 p.requires_grad_(False)
             self.c1_person_model = loaded_c1.model  # type: ignore[assignment]
@@ -512,10 +553,10 @@ class LivePerPersonPipeline:
         self.pose_std_t: torch.Tensor | None = None
         if self.use_vitpose:
             self.pose_est = FrozenViTPoseEstimator.from_pretrained(
-                device=device, dtype=self.dtype, verify=verify_provenance
+                device=self.heads_device, dtype=torch.float32, verify=verify_provenance
             )
-            self.pose_mean_t = torch.tensor(IMAGENET_MEAN, device=device, dtype=torch.float32).view(1, 3, 1, 1)
-            self.pose_std_t = torch.tensor(IMAGENET_STD, device=device, dtype=torch.float32).view(1, 3, 1, 1)
+            self.pose_mean_t = torch.tensor(IMAGENET_MEAN, device=self.heads_device, dtype=torch.float32).view(1, 3, 1, 1)
+            self.pose_std_t = torch.tensor(IMAGENET_STD, device=self.heads_device, dtype=torch.float32).view(1, 3, 1, 1)
 
     def describe_config(self) -> dict[str, Any]:
         return {
@@ -552,18 +593,55 @@ class LivePerPersonPipeline:
         cfg = cfg_cls(**raw["config"])
         folds = []
         for f in raw["folds"]:
-            m = model_cls(cfg).to(self.device).eval()
-            m.load_state_dict({k: v.to(self.device) for k, v in f["state_dict"].items()})
+            m = model_cls(cfg).to(self.heads_device).eval()
+            m.load_state_dict({k: v.to(self.heads_device) for k, v in f["state_dict"].items()})
             folds.append({
                 "model": m,
-                "mean": torch.tensor(np.asarray(f["clip_mean"], dtype=np.float32).reshape(1, 1, -1), device=self.device),
-                "std": torch.tensor(np.asarray(f["clip_std"], dtype=np.float32).reshape(1, 1, -1), device=self.device),
+                "mean": torch.tensor(np.asarray(f["clip_mean"], dtype=np.float32).reshape(1, 1, -1), device=self.heads_device),
+                "std": torch.tensor(np.asarray(f["clip_std"], dtype=np.float32).reshape(1, 1, -1), device=self.heads_device),
             })
         return folds, list(raw.get("classes", []))
 
     def create_stream_state(self) -> LiveStreamState:
         """Create a fresh per-camera causal streaming state."""
         return LiveStreamState()
+
+    def _encode_clip_crops(
+        self,
+        frame_gpu: torch.Tensor,
+        boxes: list[Any],
+        img_w: int,
+        img_h: int,
+        *,
+        include_ctx: bool = False,
+    ) -> tuple[np.ndarray, np.ndarray | None]:
+        """Encode tight (and optional 2.5x context) person crops with the frozen CLIP encoder."""
+        tight_batch = [
+            _preprocess_crop_gpu(
+                frame_gpu,
+                square_padded_box(box, img_w, img_h, pad_ratio=DEFAULT_PAD_RATIO),
+                self.mean_t,
+                self.std_t,
+            )
+            for box in boxes
+        ]
+        ctx_batch = (
+            [
+                _preprocess_crop_gpu(
+                    frame_gpu,
+                    square_padded_box(box, img_w, img_h, pad_ratio=CTX_PAD_RATIO),
+                    self.mean_t,
+                    self.std_t,
+                )
+                for box in boxes
+            ]
+            if include_ctx
+            else []
+        )
+        all_pix = torch.cat(tight_batch + ctx_batch, dim=0).to(dtype=self.dtype)
+        cls_all = self.clip_enc.encode(all_pix)["cls"].float().cpu().numpy()
+        k = len(boxes)
+        return cls_all[:k], (cls_all[k:] if include_ctx else None)
 
     @torch.no_grad()
     def _infer_r1_r2_r3_batch(
@@ -582,7 +660,8 @@ class LivePerPersonPipeline:
         v_np = np.zeros((k, 8), dtype=np.float32)
         last_idx = np.zeros((k,), dtype=np.int64)
         for i, hist in enumerate(hists):
-            win = min(8, len(hist.clip_cls))
+            run_start = _current_run_start(hist.timestamps) if len(hist.timestamps) == len(hist.clip_cls) else 0
+            win = min(8, len(hist.clip_cls) - run_start)
             c_np[i, :win] = np.stack(hist.clip_cls[-win:], axis=0)
             t_np[i, :win] = trajectory_features(hist.boxes[-win:], img_w, img_h)
             if self.r1_pose_dim > 0 and hist.pose_raw:
@@ -592,22 +671,22 @@ class LivePerPersonPipeline:
             v_np[i, :win] = 1.0
             last_idx[i] = win - 1
 
-        c_seq = torch.from_numpy(c_np).to(self.device)
-        t_seq = torch.from_numpy(t_np).to(self.device)
-        sc_seq = torch.from_numpy(sc_np).to(self.device) if sc_np is not None else None
-        v_seq = torch.from_numpy(v_np).to(self.device)
-        rows = torch.arange(k, device=self.device)
-        cols = torch.from_numpy(last_idx).to(self.device)
+        c_seq = torch.from_numpy(c_np).to(self.heads_device)
+        t_seq = torch.from_numpy(t_np).to(self.heads_device)
+        sc_seq = torch.from_numpy(sc_np).to(self.heads_device) if sc_np is not None else None
+        v_seq = torch.from_numpy(v_np).to(self.heads_device)
+        rows = torch.arange(k, device=self.heads_device)
+        cols = torch.from_numpy(last_idx).to(self.heads_device)
 
-        use_amp = self.device.startswith("cuda") and torch.cuda.is_available()
+        use_amp = self.heads_device.startswith("cuda") and torch.cuda.is_available()
         with torch.amp.autocast("cuda", dtype=torch.float16, enabled=use_amp, cache_enabled=True):
             if self.r1_mode in ("r1_v2_sahi_pose", "r1_v3_sahi_pose_scene4d"):
                 p_kin = (
-                    camera_invariant_pose_features(torch.from_numpy(p_raw_np).to(self.device))
+                    camera_invariant_pose_features(torch.from_numpy(p_raw_np).to(self.heads_device))
                     if self.r1_pose_dim > 0
                     else None
                 )
-                r1_acc = torch.zeros((k, len(self.action_names)), device=self.device)
+                r1_acc = torch.zeros((k, len(self.action_names)), device=self.heads_device)
                 for f in self.r1_v2_folds:
                     c_in = (c_seq - f["mean"]) / f["std"]
                     p_in = None
@@ -619,26 +698,26 @@ class LivePerPersonPipeline:
                     r1_acc += lg[rows, cols]
                 r1_p = apply_temperature((r1_acc / len(self.r1_v2_folds)).cpu().numpy(), self.r1_v2_temp)
             else:
-                app_acc = torch.zeros((k, len(self.action_names)), device=self.device)
+                app_acc = torch.zeros((k, len(self.action_names)), device=self.heads_device)
                 for f in self.r1_app_folds:
                     lg = f["model"].forward_sequence((c_seq - f["mean"]) / f["std"], None, valid_mask=v_seq)["logits"].float()
                     app_acc += lg[rows, cols]
                 app_l = (app_acc / len(self.r1_app_folds)).cpu().numpy()
 
-                tr_acc = torch.zeros((k, len(self.action_names)), device=self.device)
+                tr_acc = torch.zeros((k, len(self.action_names)), device=self.heads_device)
                 for f in self.r1_tr_folds:
                     lg = f["model"].forward_sequence(None, t_seq, valid_mask=v_seq)["logits"].float()
                     tr_acc += lg[rows, cols]
                 tr_l = (tr_acc / len(self.r1_tr_folds)).cpu().numpy()
                 r1_p = apply_temperature((app_l / self.r1_t_app) + self.r1_w * (tr_l / self.r1_t_tr), self.r1_t_bl)
 
-            r2_acc = torch.zeros((k, len(R2_INTERACTION_CLASSES)), device=self.device)
+            r2_acc = torch.zeros((k, len(R2_INTERACTION_CLASSES)), device=self.heads_device)
             for f in self.r2_folds:
                 lg = f["model"].forward_sequence((c_seq - f["mean"]) / f["std"], t_seq, valid_mask=v_seq)["logits"].float()
                 r2_acc += lg[rows, cols]
             r2_p = apply_temperature((r2_acc / len(self.r2_folds)).cpu().numpy(), self.r2_temp)
 
-            r3_acc = torch.zeros((k, len(R3_CARRY_ATTRS)), device=self.device)
+            r3_acc = torch.zeros((k, len(R3_CARRY_ATTRS)), device=self.heads_device)
             for f in self.r3_folds:
                 lg = f["model"].forward_sequence((c_seq - f["mean"]) / f["std"])["logits"].float()
                 r3_acc += torch.sigmoid(lg[rows, cols])
@@ -678,28 +757,32 @@ class LivePerPersonPipeline:
         coco_np = np.zeros((k, self.c1_coco_dim), dtype=np.float32)
 
         for i, hist in enumerate(hists):
-            tight_np[i] = _left_pad_window(hist.clip_cls, 8)
-            ctx_np[i] = _left_pad_window(hist.ctx_cls if hist.ctx_cls else hist.clip_cls, 8)
-            traj_np[i] = trajectory_features(_left_pad_boxes(hist.boxes, 8), img_w, img_h)
+            run_start = _current_run_start(hist.timestamps) if len(hist.timestamps) == len(hist.clip_cls) else 0
+            tight_run = hist.clip_cls[run_start:]
+            ctx_run = hist.ctx_cls[run_start:] if len(hist.ctx_cls) == len(hist.clip_cls) else (hist.ctx_cls or tight_run)
+            tight_np[i] = _left_pad_window(tight_run, 8)
+            ctx_np[i] = _left_pad_window(ctx_run, 8)
+            traj_np[i] = trajectory_features(_left_pad_boxes(hist.boxes[run_start:], 8), img_w, img_h)
             if self.c1_pose_dim > 0 and hist.pose_raw:
-                pose_raw_np[i] = _left_pad_window(hist.pose_raw, 8)
+                pose_run = hist.pose_raw[run_start:] if len(hist.pose_raw) == len(hist.clip_cls) else hist.pose_raw
+                pose_raw_np[i] = _left_pad_window(pose_run, 8)
             coco_np[i] = encode_coco_nearby_multihot(list(hist.coco_nearby_counts.keys()))
 
         st = self.c1_person_stats
-        tight_t = (torch.from_numpy(tight_np).to(self.device) - st["tight_mean"]) / st["tight_std"]
-        ctx_t = (torch.from_numpy(ctx_np).to(self.device) - st["ctx_mean"]) / st["ctx_std"]
-        traj_t = torch.from_numpy(traj_np).to(self.device)
-        coco_t = torch.from_numpy(coco_np).to(self.device)
+        tight_t = (torch.from_numpy(tight_np).to(self.heads_device) - st["tight_mean"]) / st["tight_std"]
+        ctx_t = (torch.from_numpy(ctx_np).to(self.heads_device) - st["ctx_mean"]) / st["ctx_std"]
+        traj_t = torch.from_numpy(traj_np).to(self.heads_device)
+        coco_t = torch.from_numpy(coco_np).to(self.heads_device)
 
         pose_t: torch.Tensor | None = None
         if self.c1_pose_dim > 0:
-            p_kin = camera_invariant_pose_features(torch.from_numpy(pose_raw_np).to(self.device))
+            p_kin = camera_invariant_pose_features(torch.from_numpy(pose_raw_np).to(self.heads_device))
             if st.get("pose_mean") is not None and st.get("pose_std") is not None:
                 pose_t = (p_kin - st["pose_mean"]) / st["pose_std"]
             else:
                 pose_t = p_kin
 
-        use_amp = self.device.startswith("cuda") and torch.cuda.is_available()
+        use_amp = self.heads_device.startswith("cuda") and torch.cuda.is_available()
         with torch.amp.autocast("cuda", dtype=torch.float16, enabled=use_amp, cache_enabled=True):
             if isinstance(self.c1_person_model, (CausalPersonPrefixLM, _ScratchPersonBase)):
                 pref, cl_lg = self.c1_person_model.encode_prefix(tight_t, ctx_t, traj_t, coco_t, pose_t)
@@ -771,8 +854,22 @@ class LivePerPersonPipeline:
         for ol in det_out["object_labels"]:
             state.coco_obj_counts[ol] += 1
 
+        frame_gpu_cache: list[torch.Tensor] = []
+
+        def _get_frame_gpu() -> torch.Tensor:
+            if not frame_gpu_cache:
+                frame_gpu_cache.append(
+                    torch.from_numpy(rgb).to(self.device).permute(2, 0, 1).unsqueeze(0).float() / 255.0
+                )
+            return frame_gpu_cache[0]
+
+        def _embed_tight(boxes: list[np.ndarray]) -> np.ndarray:
+            tight_embs, _ = self._encode_clip_crops(_get_frame_gpu(), boxes, img_w, img_h, include_ctx=False)
+            return tight_embs
+
         t1 = time.perf_counter()
         active = state.tracker.update(det_out["person_boxes"], det_out["person_scores"], ts_sec)
+        active = state.identities.assign(active, ts_sec, img_w, img_h, embed_fn=_embed_tight)
         tracker_ms = (time.perf_counter() - t1) * 1000.0
         state.timings["tracker_ms"].append(tracker_ms)
 
@@ -818,22 +915,15 @@ class LivePerPersonPipeline:
             chosen = sorted(active, key=lambda r: -r["score"])[: self.max_active_tracks]
             _sync_cuda(self.device)
             tc0 = time.perf_counter()
-            frame_gpu = torch.from_numpy(rgb).to(self.device).permute(2, 0, 1).unsqueeze(0).float() / 255.0
-            tight_batch = []
-            ctx_batch = []
-            need_ctx = self.c1_needs_ctx
-            for tr in chosen:
-                sq = square_padded_box(tr["box_xyxy"], img_w, img_h, pad_ratio=DEFAULT_PAD_RATIO)
-                tight_batch.append(_preprocess_crop_gpu(frame_gpu, sq, self.mean_t, self.std_t))
-                if need_ctx:
-                    csq = square_padded_box(tr["box_xyxy"], img_w, img_h, pad_ratio=CTX_PAD_RATIO)
-                    ctx_batch.append(_preprocess_crop_gpu(frame_gpu, csq, self.mean_t, self.std_t))
-            all_pix = torch.cat(tight_batch + ctx_batch, dim=0).to(dtype=self.dtype)
-            clip_out = self.clip_enc.encode(all_pix)
-            cls_all = clip_out["cls"].float().cpu().numpy()
+            frame_gpu = _get_frame_gpu()
             k_ch = len(chosen)
-            tight_np = cls_all[:k_ch]
-            ctx_np = cls_all[k_ch:] if need_ctx else None
+            tight_np, ctx_np = self._encode_clip_crops(
+                frame_gpu,
+                [tr["box_xyxy"] for tr in chosen],
+                img_w,
+                img_h,
+                include_ctx=self.c1_needs_ctx,
+            )
             _sync_cuda(self.device)
             clip_crop_ms = (time.perf_counter() - tc0) * 1000.0
             state.timings["clip_crop_ms"].append(clip_crop_ms)
@@ -914,6 +1004,7 @@ class LivePerPersonPipeline:
                 h.r1_probs.append(r1_b[bi])
                 h.r2_probs.append(r2_b[bi])
                 h.r3_probs.append(r3_b[bi])
+                state.identities.observe_embedding(h.track_id, tight_np[bi])
             _sync_cuda(self.device)
             r123_ms = (time.perf_counter() - tr0) * 1000.0
             state.timings["r123_ms"].append(r123_ms)
@@ -1012,6 +1103,8 @@ class LivePerPersonPipeline:
             persons_snapshot.append({
                 "person_id": tid,
                 "track_id": tid,
+                "first_seen_sec": float(tr["first_seen_sec"]),
+                "reacquired": bool(tr["reacquired"]),
                 "box_xyxy": [round(v, 1) for v in bx],
                 "box": box_norm,
                 "score": round(float(tr["score"]), 3),
@@ -1038,6 +1131,7 @@ class LivePerPersonPipeline:
             "recognized": bool(run_recognition and active),
             "persons": persons_snapshot,
             "n_persons": len(persons_snapshot),
+            "roster": state.identities.roster(float(ts_sec)),
             "coco_objects": list(det_out["object_labels"]),
             "timings_ms": {
                 "det_ms": round(det_ms, 2),
@@ -1052,23 +1146,31 @@ class LivePerPersonPipeline:
     @torch.no_grad()
     def _finalize_track_rows(self, hist: _TrackHistory) -> list[EventTableRow]:
         """Run R4 over a track's causal tick sequence and emit evidence-backed Event Table rows."""
-        if len(hist.timestamps) < 2:
-            return []
-        p1 = np.stack(hist.r1_probs, axis=0)
-        p2 = np.stack(hist.r2_probs, axis=0)
-        p3 = np.stack(hist.r3_probs, axis=0)
-        vm = np.array(hist.det_valid, dtype=np.float32)
-        obs = torch.from_numpy(build_r4_step_features(p1, p2, p3, vm)[None]).to(self.device)
+        max_len = int(self.r4_cfg.max_seq_len)
+        rows: list[EventTableRow] = []
+        for start, end in _contiguous_run_spans(hist.timestamps, MAX_CONTIGUOUS_TICK_GAP_SEC):
+            if end - start < MIN_R4_CHUNK_LEN:
+                continue
+            for c_start, c_end in _split_run_chunks(start, end, max_len):
+                rows.extend(self._recognition_segment(hist, slice(c_start, c_end)))
+        return rows
+
+    def _recognition_segment(self, hist: _TrackHistory, segment: slice) -> list[EventTableRow]:
+        p1 = np.stack(hist.r1_probs[segment], axis=0)
+        p2 = np.stack(hist.r2_probs[segment], axis=0)
+        p3 = np.stack(hist.r3_probs[segment], axis=0)
+        vm = np.array(hist.det_valid[segment], dtype=np.float32)
+        obs = torch.from_numpy(build_r4_step_features(p1, p2, p3, vm)[None]).to(self.heads_device)
         st_p = np.mean([F.softmax(m(obs)["state_logits"][0], dim=-1).cpu().numpy() for m in self.r4_models], axis=0)
         bn_p = np.mean([torch.sigmoid(m(obs)["boundary_logits"][0]).cpu().numpy() for m in self.r4_models], axis=0)
         _, bnds = decode_r4_online(
             st_p, bn_p, boundary_thresh=self.r4_boundary_thresh, min_dwell=self.r4_min_dwell, segment_pool=True
         )
         clothing = hist.clothing_votes.most_common(1)[0][0] if hist.clothing_votes else "unknown"
-        zone = Counter(hist.zones).most_common(1)[0][0] if hist.zones else "scene"
+        zone = Counter(hist.zones[segment]).most_common(1)[0][0] if hist.zones else "scene"
         return emit_event_table_causal(
             track_id=hist.track_id,
-            timestamps_sec=hist.timestamps,
+            timestamps_sec=hist.timestamps[segment],
             r4_state_probs=st_p,
             r4_boundaries=bnds,
             r2_probs=p2,

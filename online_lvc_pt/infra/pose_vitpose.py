@@ -70,6 +70,8 @@ def preprocess_pose_crop_gpu(
     img_h, img_w = int(frame_chw_01.shape[-2]), int(frame_chw_01.shape[-1])
     x1, y1, x2, y2 = pose_aspect_box(box, img_w, img_h)
     crop = frame_chw_01[:, :, y1:y2, x1:x2]
+    if crop.device != mean.device:
+        crop = crop.to(mean.device)
     resized = F.interpolate(crop, size=(POSE_H, POSE_W), mode="bilinear", align_corners=False)
     return (resized - mean) / std
 

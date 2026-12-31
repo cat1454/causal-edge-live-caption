@@ -37,13 +37,15 @@ INPUT_SIZE = 224
 def preprocess_frames(frames_u8: np.ndarray, size: int = INPUT_SIZE, device: str | torch.device = "cpu"
                       ) -> torch.Tensor:
     """[N, H, W, 3] uint8 RGB -> [N, 3, size, size] float32 on `device`, CLIP-normalised."""
-    x = torch.from_numpy(np.ascontiguousarray(frames_u8)).to(device).permute(0, 3, 1, 2).float() / 255.0
+    resize_device = "cpu" if str(device).startswith("mps") else device
+    x = torch.from_numpy(np.ascontiguousarray(frames_u8)).to(resize_device).permute(0, 3, 1, 2).float() / 255.0
     h, w = x.shape[-2:]
     scale = size / min(h, w)
     nh, nw = max(size, round(h * scale)), max(size, round(w * scale))
     x = F.interpolate(x, size=(nh, nw), mode="bicubic", align_corners=False, antialias=True).clamp_(0.0, 1.0)
     top, left = (nh - size) // 2, (nw - size) // 2
     x = x[:, :, top:top + size, left:left + size]
+    x = x.to(device)
     mean = torch.tensor(CLIP_MEAN, device=x.device).view(1, 3, 1, 1)
     std = torch.tensor(CLIP_STD, device=x.device).view(1, 3, 1, 1)
     return (x - mean) / std

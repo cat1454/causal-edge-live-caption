@@ -1,0 +1,2 @@
+ONE-SHOT TEST COMPLETED at 2026-12-13T20:40:06
+ckpt=D:\New folder\live_caption_ai_v1\output\pt_scene_memory_full\r1_v3_scene4d_dev_winner.pt
